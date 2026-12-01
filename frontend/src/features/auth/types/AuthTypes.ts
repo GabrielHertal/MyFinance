@@ -20,9 +20,10 @@ export interface LoginResponse {
     accessToken: string
     refreshToken: string
     expiresIn: number
+    userId: string
 }
 
 export interface RefreshTokenRequest{
-    userid: string
-    refreshtoken: string
+    userId: string
+    refreshToken: string
 }

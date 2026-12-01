@@ -1,8 +1,98 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap/dist/js/bootstrap.bundle.min.js";
+import "bootstrap-icons/font/bootstrap-icons.css";
+import { GetUserName } from "../services/HomeService";
+
 function Home () {
+    const navigate = useNavigate();
+    const [content, setContent] = useState();
+    const [UserName, setUserName] = useState<string | null>(null);
+
+    function HandleLogout(){
+        confirm("Deseja realmente sair?") && localStorage.removeItem('AuthToken');
+        navigate('/auth');
+    }
+    useEffect(() => {
+        const FetchUserName = async () => {
+            try
+            {
+                const token = localStorage.getItem('AuthToken');
+                const userId = localStorage.getItem('UserId');
+                if(!token || !userId)
+                {
+                    navigate('/auth');
+                    return;
+                }
+                const response = await GetUserName({userId: userId, token: token});
+                setUserName(response.Nome); 
+            }
+            catch(error)
+            {
+                localStorage.removeItem('AuthToken');
+                console.error("Erro ao validar Token:", error);
+                navigate('/auth');
+            }
+        };
+        // FetchUserName();
+        const HandleSetUserNameLoggedIn = () => {
+            FetchUserName();
+        };
+        window.addEventListener('SetUserNameLoggedIn', HandleSetUserNameLoggedIn);
+    }, [navigate]);
+    const HandleNavigation = (path: string) => {
+        if(path === '/Login'){
+            Error("Você não pode acessar essa página, pois já está logado.");
+        }
+        navigate(path);
+    }
     return (
-        <main className="flex flex-col items-center justify-center min-h-screen bg-gray-100">
-            <h1 className="text-3xl font-bold">Home Page</h1>
-        </main>
-    )
+        <div className="container-fluid">
+            <div className="row flex-nowrap">
+                <div className="col-auto col-md-3 col-xl-2 px-sm-2 px-0 bg-dark">
+                    <div className="d-flex flex-column align-items-center align-items-sm-start px-3 pt-2 text-white min-vh-100">
+                        <a href="#" className="d-flex align-items-center pb-3 mb-md-0 me-md-auto text-white text-decoration-none">
+                            <span className="fs-5 d-none d-sm-inline">My Finance</span>
+                        </a>
+                        <ul className="nav nav-pills flex-column mb-sm-auto mb-0 align-items-center align-items-sm-center" id="menu">
+                            <li className="nav-item">
+                                <a href="#" className="nav-link align-middle px-0" onClick={() => HandleNavigation("/")}>
+                                    <i className="fs-4 bi-house"></i> <span className="ms-1 d-none d-sm-inline">Home</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" className="nav-link px-0 align-middle" onClick={() => HandleNavigation("/tarefas")}>
+                                    <i className="fs-4 bi-table"></i> <span className="ms-1 d-none d-sm-inline">Tarefas</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" className="nav-link px-0 align-middle" onClick={() => HandleNavigation("/users")}>
+                                    <i className="fs-4 bi-speedometer2"></i> <span className="ms-1 d-none d-sm-inline">Usuários</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" className="nav-link px-0 align-middle" onClick={() => HandleNavigation("/quadros")}>
+                                    <i className="fs-4 bi-speedometer2"></i> <span className="ms-1 d-none d-sm-inline">Quadros</span>
+                                </a>
+                            </li>
+                        </ul>
+                        <hr />
+                        <div className="dropdown pb-4">
+                            <a href="#" className="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span className="d-none d-sm-inline mx-1">{UserName}</span>
+                            </a>
+                            <ul className="dropdown-menu dropdown-menu-dark text-small shadow">
+                                <li><button type="button" className="dropdown-item" onClick={HandleLogout}>Sair</button></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div className="col py-3">
+                    {content}
+                </div>
+            </div>
+        </div>
+    );
 }
 export default Home;

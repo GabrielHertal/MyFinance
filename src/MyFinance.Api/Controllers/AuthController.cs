@@ -44,7 +44,7 @@ public sealed class AuthController : ControllerBase
         if (user is null || !await _userManager.CheckPasswordAsync(user, request.Password))
             return Unauthorized(new { code = StatusCodes.Status401Unauthorized, message = "E-mail ou senha inválidos." });
 
-        return Ok(await CreateAndStoreTokensAsync(user));
+        return Ok(new { token = await CreateAndStoreTokensAsync(user), userId = user.Id });
     }
     [AllowAnonymous]
     [HttpPost("refresh")]
@@ -63,7 +63,7 @@ public sealed class AuthController : ControllerBase
             !validExpiry || expiresAt <= DateTime.UtcNow)
             return Unauthorized(new { code = StatusCodes.Status401Unauthorized , message = "Refresh token inválido ou expirado." });
 
-        return Ok(await CreateAndStoreTokensAsync(user));
+        return Ok(new { token = await CreateAndStoreTokensAsync(user) });
     }
     [Authorize]
     [HttpPost("revoke/{userId:guid}")]
@@ -76,6 +76,15 @@ public sealed class AuthController : ControllerBase
             await _userManager.RemoveAuthenticationTokenAsync(user, LoginProvider, RefreshTokenExpiryName);
         }
         return NoContent();
+    }
+    [Authorize]
+    [HttpGet("{userId:guid}/nome")]
+    public async Task<IActionResult> GetNome(Guid userId)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user is null)
+            return NotFound(new { code = StatusCodes.Status404NotFound, message = "Usuário não encontrado." });
+        return Ok(new { user.Nome });
     }
 
     private async Task<TokenDto> CreateAndStoreTokensAsync(ApplicationUser user)

@@ -28,7 +28,7 @@ export default function App() {
         navigate('/auth');
       }
     }
-    CheckToken();
+    // CheckToken();
   }, [navigate]);
   return <AppRoutes />;
 }
