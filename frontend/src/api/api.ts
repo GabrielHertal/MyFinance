@@ -3,7 +3,6 @@ const UrlAPI = import.meta.env.URL_API;
 export const api = axios.create({
     baseURL: UrlAPI,
 });
-console.log("UrlAPI", UrlAPI);
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem('AuthToken');
     if(token){
