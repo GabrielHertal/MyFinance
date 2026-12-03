@@ -20,8 +20,8 @@ export async function login(credentials: LoginRequest): Promise<LoginResponse> {
 
 export async function Refreshtoken(params: RefreshTokenRequest) {
   const response = await api.post(`auth/refresh`,{
-    UserId: params.userid,
-    RefreshToken: params.refreshtoken
+    UserId: params.userId,
+    RefreshToken: params.refreshToken
   })
   return response.data
 }

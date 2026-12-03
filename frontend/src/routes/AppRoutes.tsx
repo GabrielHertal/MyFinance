@@ -18,8 +18,8 @@ function AppRoutes() {
         <Routes>
             <Route path="/auth" element={<Auth />} />
             <Route path="/register" element={<Register />} />
-            {/* <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} /> */}
-            <Route path="/home" element={<Home />} />
+            <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+            <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
         </Routes>
     );
 };
