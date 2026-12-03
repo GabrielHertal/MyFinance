@@ -4,13 +4,15 @@ import { defineConfig, loadEnv } from 'vite'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  return {
-    define: {
-      "import.meta.env.URL_API": JSON.stringify(env.URL_API),
-    },
-    plugins: [
-      react(),
-      babel({ presets: [reactCompilerPreset()] })
-    ],
-  }
+  const define = Object.fromEntries(
+    Object.entries(env).map(([nome, valor]) => [
+      `import.meta.env.${nome}`,
+      JSON.stringify(valor),
+    ]),
+  )
+  const plugins = [
+    react(),
+    babel({ presets: [reactCompilerPreset()] })
+  ];
+  return { define, plugins };
 });
