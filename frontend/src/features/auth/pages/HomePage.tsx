@@ -35,7 +35,7 @@ function Home () {
                 navigate('/auth');
             }
         };
-        // FetchUserName();
+        FetchUserName();
         const HandleSetUserNameLoggedIn = () => {
             FetchUserName();
         };

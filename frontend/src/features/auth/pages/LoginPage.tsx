@@ -18,7 +18,7 @@ export function Auth() {
         setLoading(true);
         setError(null);
 
-        const request: LoginRequest = {email,password};
+        const request: LoginRequest = {Email: email, Password: password};
 
         try 
         {

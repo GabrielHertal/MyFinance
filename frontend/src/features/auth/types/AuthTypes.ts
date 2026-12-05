@@ -10,8 +10,8 @@ export interface RegisterResponse{
 }
 
 export interface LoginRequest {
-    email: string
-    password: string
+    Email: string
+    Password: string
 }
 
 export interface LoginResponse {
