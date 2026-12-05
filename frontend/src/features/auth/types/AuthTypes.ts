@@ -14,12 +14,16 @@ export interface LoginRequest {
     Password: string
 }
 
-export interface LoginResponse {
+export interface LoginTokenResponse{
     sucess: boolean
     status_code: number
     accessToken: string
     refreshToken: string
     expiresIn: number
+    userId: string 
+}
+export interface LoginResponse {
+    token: LoginTokenResponse
     userId: string
 }
 

@@ -11,7 +11,6 @@ export async function Register(credentials:RegisterRequest) : Promise<RegisterRe
 }
 
 export async function login(credentials: LoginRequest): Promise<LoginResponse> {
-  console.log(api)
   const response = await api.post(`auth/login`, {
     Email: credentials.Email,
     Password: credentials.Password,

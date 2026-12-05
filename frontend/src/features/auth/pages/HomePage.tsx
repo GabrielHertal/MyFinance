@@ -13,7 +13,8 @@ function Home () {
     const [UserName, setUserName] = useState<string | null>(null);
 
     function HandleLogout(){
-        confirm("Deseja realmente sair?") && localStorage.removeItem('AuthToken');
+        confirm("Deseja realmente sair?") && localStorage.removeItem('AuthToken') 
+                                          && localStorage.removeItem('UserId');
         navigate('/auth');
     }
     useEffect(() => {
@@ -28,7 +29,8 @@ function Home () {
                     return;
                 }
                 const response = await GetUserName({userId: userId, token: token});
-                setUserName(response.Nome); 
+                console.log("Nome do usuário:", response.nome);
+                setUserName(response.nome);
             }
             catch(error)
             {

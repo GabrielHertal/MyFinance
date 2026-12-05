@@ -3,6 +3,6 @@ export interface HomeRequest {
     token: string
 }
 export interface HomeResponse {
-    Nome: string
-    Email: string
+    nome: string
+    email: string
 }

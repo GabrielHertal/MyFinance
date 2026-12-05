@@ -22,14 +22,14 @@ export function Auth() {
 
         try 
         {
-            const response = await login(request);
-            if (!response.accessToken) {
+            const { token, userId } = await login(request);
+            if (!token?.accessToken) {
                 setError("Não foi possível realizar o login.");
                 return;
             }
-            localStorage.setItem("AuthToken", response.accessToken);
-            localStorage.setItem("UserId", response.userId);
-            navigate("/");
+            localStorage.setItem("AuthToken", token.accessToken);
+            localStorage.setItem("UserId", userId);
+            navigate("/home");
         } 
         catch (erro) 
         {

@@ -18,8 +18,7 @@ function Register() {
         setLoading(true);
 
         try {
-            /* PENDENTE DE DESENVOLVIMENTO*/ 
-            navigate("/");
+            navigate("/auth");
         } catch {
             setError("Não foi possível criar sua conta.");
         } finally {
