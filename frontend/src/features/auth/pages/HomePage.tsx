@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import { GetUserName } from "../services/HomeService";
+import Auth from "./LoginPage";
 
 function Home () {
     const navigate = useNavigate();
-    const [content, setContent] = useState();
+    const [content, setContent] = useState<ReactNode>();
     const [UserName, setUserName] = useState<string | null>(null);
 
     function HandleLogout(){
@@ -42,11 +44,15 @@ function Home () {
         window.addEventListener('SetUserNameLoggedIn', HandleSetUserNameLoggedIn);
     }, [navigate]);
     const HandleNavigation = (path: string) => {
-        if(path === '/Login'){
-            Error("Você não pode acessar essa página, pois já está logado.");
+        switch (path) {
+            case "/":
+                setContent(<h1>Bem-vindo à página inicial!</h1>);
+                break;
+            case "/auth":
+                setContent(<Auth />);
+                break;
         }
-        navigate(path);
-    }
+    };
     return (
         <div className="container-fluid">
             <div className="row flex-nowrap">
