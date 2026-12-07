@@ -1,7 +1,7 @@
 import type { LoginRequest, LoginResponse, RefreshTokenRequest, RegisterRequest, RegisterResponse } from "../types/AuthTypes"
 import api from "../../../api/api"
 
-export async function Register(credentials:RegisterRequest) : Promise<RegisterResponse> {
+export async function Register_User(credentials:RegisterRequest) : Promise<RegisterResponse> {
   const response = await api.post(`auth/register`,{
     Nome:credentials.Nome,
     Email:credentials.Email,

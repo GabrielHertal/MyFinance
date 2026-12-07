@@ -3,10 +3,17 @@ export interface RegisterRequest{
     Email:string
     Password:string
 }
-
+export interface RegisterTokenResponse{
+    sucess: boolean
+    status_code: number
+    accessToken: string
+    refreshToken: string
+    expiresIn: number
+    userId: string 
+}
 export interface RegisterResponse{
-    UserId:string
-    Token:string
+    token : RegisterTokenResponse
+    userId: string
 }
 
 export interface LoginRequest {
