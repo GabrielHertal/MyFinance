@@ -31,11 +31,16 @@ namespace MyFinance.Infrastructure
             services.Configure<JwtSettings>(jwtSection);
             services.AddIdentityCore<ApplicationUser>(options =>
                 {
+                    // Configurações de senhas
                     options.User.RequireUniqueEmail = true;
                     options.Password.RequireUppercase = true;
                     options.Password.RequireLowercase = true;
                     options.Password.RequireNonAlphanumeric = true;
                     options.Password.RequiredLength = 8;
+                    // Configurações de tentativas de login
+                    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+                    options.Lockout.MaxFailedAccessAttempts = 5;
+                    options.Lockout.AllowedForNewUsers = true;
                 })
                 .AddRoles<IdentityRole<Guid>>()
                 .AddEntityFrameworkStores<MyFinanceDbContext>()

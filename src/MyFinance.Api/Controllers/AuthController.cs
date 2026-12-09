@@ -16,11 +16,13 @@ public sealed class AuthController : ControllerBase
     private const string RefreshTokenName = "RefreshTokenHash";
     private const string RefreshTokenExpiryName = "RefreshTokenExpiresAtUtc";
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly ITokenService _tokenService;
 
-    public AuthController(UserManager<ApplicationUser> userManager, ITokenService tokenService)
+    public AuthController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, ITokenService tokenService)
     {
         _userManager = userManager;
+        _signInManager = signInManager;
         _tokenService = tokenService;
     }
     [AllowAnonymous]
@@ -31,14 +33,15 @@ public sealed class AuthController : ControllerBase
         var result = await _userManager.CreateAsync(user, request.Password);
         if (!result.Succeeded)
         {
+            var identity_error = _userManager.ErrorDescriber.DuplicateEmail(request.Email);
             var erros = result.Errors.Select(erro => new {erro.Code, erro.Description}).ToArray();
-            if(erros.Any(e => e.Code == "DuplicateEmail"))
+            if(erros.Any(e => e.Code == nameof(IdentityErrorDescriber.DuplicateEmail)))
                 return Conflict(new { code = StatusCodes.Status409Conflict, message = "E-mail já cadastrado." });
-            if (erros.Any(erro => erros.Any(e => e.Code == "PasswordTooShort" || 
-                                                 e.Code == "PasswordRequiresNonAlphanumeric" || 
-                                                 e.Code == "PasswordRequiresDigit" || 
-                                                 e.Code == "PasswordRequiresUpper" || 
-                                                 e.Code == "PasswordRequiresLower")))
+            if (erros.Any(erro => erros.Any(e => e.Code == nameof(IdentityErrorDescriber.DuplicateEmail) || 
+                                                 e.Code == nameof(IdentityErrorDescriber.PasswordTooShort) || 
+                                                 e.Code == nameof(IdentityErrorDescriber.PasswordRequiresNonAlphanumeric) || 
+                                                 e.Code == nameof(IdentityErrorDescriber.PasswordRequiresUpper) || 
+                                                 e.Code == nameof(IdentityErrorDescriber.PasswordRequiresLower))))
             {
                 return BadRequest(new { code = StatusCodes.Status400BadRequest,
                                         message = "Senha inválida. A senha deve ter no mínimo 8 caracteres, incluindo letras maiúsculas, minúsculas, números e caracteres especiais." });
@@ -51,13 +54,43 @@ public sealed class AuthController : ControllerBase
     }
     [AllowAnonymous]
     [HttpPost("login")]
-    public async Task<IActionResult> Login(LoginRequest request)
+    public async Task<ActionResult<LoginResponse>> Login(LoginRequest request)
     {
+        if(request is null)
+        {
+            return BadRequest(new 
+            { 
+                code = StatusCodes.Status400BadRequest, 
+                message = "Requisição inválida." 
+            });
+        }
         var user = await _userManager.FindByEmailAsync(request.Email);
-        if (user is null || !await _userManager.CheckPasswordAsync(user, request.Password))
-            return Unauthorized(new { code = StatusCodes.Status401Unauthorized, message = "E-mail ou senha inválidos." });
-
-        return Ok(new { token = await CreateAndStoreTokensAsync(user), userId = user.Id });
+        if (user is null)
+            return Unauthorized(new 
+            { 
+                code = StatusCodes.Status401Unauthorized, 
+                message = "E-mail ou senha inválidos." 
+            });
+        var result = await _signInManager.PasswordSignInAsync(user, request.Password, false, true);
+        if (!result.IsLockedOut)
+        {
+            return Unauthorized(new
+            {
+                code = StatusCodes.Status401Unauthorized,
+                message = "Não foi possível realizar o login. Tente novamente em alguns minutos."
+            });
+        }
+        if(!result.Succeeded)
+        { 
+            return Unauthorized(new 
+            {
+                code = StatusCodes.Status401Unauthorized, 
+                message = "E-mail ou senha inválidos." 
+            });
+        }
+        var token = await CreateAndStoreTokensAsync(user);
+        SetRefreshTokenCookie(token.RefreshToken);
+        return Ok(new LoginResponse(token.ToString(), user.Id));
     }
     [AllowAnonymous]
     [HttpPost("refresh")]
@@ -99,7 +132,17 @@ public sealed class AuthController : ControllerBase
             return NotFound(new { code = StatusCodes.Status404NotFound, message = "Usuário não encontrado." });
         return Ok(new { user.Nome });
     }
-
+    [Authorize]
+    [HttpPost("{userId:guid}/sign-out")]
+    public async Task<IActionResult> SignOut(Guid userId)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user is not null)
+        {
+            await _signInManager.SignOutAsync();
+        }
+        return NoContent();
+    }
     private async Task<TokenDto> CreateAndStoreTokensAsync(ApplicationUser user)
     {
         try
@@ -114,5 +157,17 @@ public sealed class AuthController : ControllerBase
         {
             throw;
         }
+    }
+    private void SetRefreshTokenCookie(string refreshToken)
+    {
+        var options = new CookieOptions
+        {
+            HttpOnly = true,
+            Expires = DateTime.UtcNow.AddDays(7),
+            SameSite = SameSiteMode.Strict,
+            Secure = true,
+            Path = "/api/auth"
+        };
+        Response.Cookies.Append("refreshToken", refreshToken, options);
     }
 }
