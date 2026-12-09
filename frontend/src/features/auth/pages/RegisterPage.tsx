@@ -26,17 +26,31 @@ function Register() {
         };
 
         try {
-            const { token, userId } = await Register_User(request);
-            if (!token || !userId) {
+            const { token} = await Register_User(request);
+            if (!token) {
                 setError("Não foi possível criar sua conta.");
-                console.error("Resposta inválida do servidor:", { token, userId });
+                console.error("Resposta inválida do servidor:", { token});
                 return;
             }
             navigate("/auth");
-        } catch {
-            setError("Não foi possível criar sua conta.");
+        } catch (err: unknown){
+            const error = err as { message?: string };
+            if (
+                typeof error === "object" &&
+                error !== null &&
+                "message" in error &&
+                typeof error.message === "string" &&
+                error.message.trim()
+              ) {
+                setError(error.message);
+              } else {
+                setError("Não foi possível criar sua conta.");
+              }
         } finally {
             setLoading(false);
+            setEmail("");
+            setPassword("");
+            setName("");
         }
     }
 
@@ -162,7 +176,7 @@ function Register() {
                                                    onChange={(e) =>
                                                        setPassword(e.target.value)
                                                    }
-                                                   minLength={6}
+                                                   minLength={8}
                                                    required/>
                                             <button type="button"
                                                     className="btn btn-outline-secondary"
@@ -181,7 +195,7 @@ function Register() {
                                         </div>
                                     </div>
                                     <div className="form-text mb-4">
-                                        Mínimo de 6 caracteres.
+                                        Mínimo de 8 caracteres, incluindo letras e números(Maiúsculos e Minúsculos) e caracteres especiais.
                                     </div>
                                     <button type="submit" className="btn btn-primary w-100 py-2 fw-semibold" disabled={loading}>
                                         {loading ? (
@@ -201,7 +215,7 @@ function Register() {
                                     <span className="text-secondary">
                                         Já possui uma conta?
                                     </span>
-                                    <Link to="/" className="text-primary text-decoration-none fw-semibold ms-1">
+                                    <Link to="/home" className="text-primary text-decoration-none fw-semibold ms-1">
                                         Entrar
                                     </Link>
                                 </div>

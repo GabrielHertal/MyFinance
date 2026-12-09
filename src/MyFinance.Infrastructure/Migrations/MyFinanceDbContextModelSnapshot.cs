@@ -47,6 +47,22 @@ namespace MyFinance.Infrastructure.Migrations
                         .HasDatabaseName("RoleNameIndex");
 
                     b.ToTable("AspNetRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("d8f6c219-6ac6-4e90-935c-dca08df3fb6b"),
+                            ConcurrencyStamp = "af30cb4c-47ef-4bfe-ab56-819844828499",
+                            Name = "User",
+                            NormalizedName = "USER"
+                        },
+                        new
+                        {
+                            Id = new Guid("7ae6cc60-4e50-4890-97cb-6ef4816d8654"),
+                            ConcurrencyStamp = "eb5ccbb1-dff8-4f78-8d10-84cc306f2db3",
+                            Name = "Admin",
+                            NormalizedName = "ADMIN"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -170,6 +186,9 @@ namespace MyFinance.Infrastructure.Migrations
 
                     b.Property<DateTime>("DataCriacao")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("Limite")
+                        .HasColumnType("numeric");
 
                     b.Property<string>("Nome")
                         .IsRequired()

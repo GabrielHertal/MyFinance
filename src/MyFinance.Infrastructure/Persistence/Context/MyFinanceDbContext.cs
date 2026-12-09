@@ -21,6 +21,26 @@ namespace MyFinance.Infrastructure.Persistence.Context
         {
             base.OnModelCreating(builder);
             builder.ApplyConfigurationsFromAssembly(typeof(MyFinanceDbContext).Assembly);
+            builder.Entity<ApplicationUser>(entity =>
+            {
+                entity.ToTable("AspNetUsers");
+            });
+            builder.Entity<IdentityRole<Guid>>().HasData(
+                new IdentityRole<Guid>
+                {
+                    Id = Guid.Parse("d8f6c219-6ac6-4e90-935c-dca08df3fb6b"),
+                    Name = "User",
+                    NormalizedName = "USER",
+                    ConcurrencyStamp = "af30cb4c-47ef-4bfe-ab56-819844828499"
+                },
+                new IdentityRole<Guid>
+                {
+                    Id = Guid.Parse("7ae6cc60-4e50-4890-97cb-6ef4816d8654"),
+                    Name = "Admin",
+                    NormalizedName = "ADMIN",
+                    ConcurrencyStamp = "eb5ccbb1-dff8-4f78-8d10-84cc306f2db3"
+                }
+            );
         }
     }
 }

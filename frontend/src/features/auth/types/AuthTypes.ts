@@ -13,7 +13,11 @@ export interface RegisterTokenResponse{
 }
 export interface RegisterResponse{
     token : RegisterTokenResponse
-    userId: string
+}
+export interface RegisterResponseError{
+    code: number
+    sumary: string
+    message: string
 }
 
 export interface LoginRequest {

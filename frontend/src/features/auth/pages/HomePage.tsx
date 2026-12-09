@@ -29,7 +29,6 @@ function Home () {
                     return;
                 }
                 const response = await GetUserName({userId: userId, token: token});
-                console.log("Nome do usuário:", response.nome);
                 setUserName(response.nome);
             }
             catch(error)

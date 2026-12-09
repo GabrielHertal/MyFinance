@@ -21,7 +21,6 @@ public sealed class AuthController : ControllerBase
     public AuthController(UserManager<ApplicationUser> userManager, ITokenService tokenService)
     {
         _userManager = userManager;
-        _userManager = userManager;
         _tokenService = tokenService;
     }
     [AllowAnonymous]
@@ -30,11 +29,25 @@ public sealed class AuthController : ControllerBase
     {
         var user = new ApplicationUser { Nome = request.Nome, Email = request.Email, UserName = request.Email};
         var result = await _userManager.CreateAsync(user, request.Password);
-        await _userManager.AddToRoleAsync(user, "User");
         if (!result.Succeeded)
-            return BadRequest(new { errors = result.Errors.Select(x => new { x.Code, x.Description }) });
+        {
+            var erros = result.Errors.Select(erro => new {erro.Code, erro.Description}).ToArray();
+            if(erros.Any(e => e.Code == "DuplicateEmail"))
+                return Conflict(new { code = StatusCodes.Status409Conflict, message = "E-mail já cadastrado." });
+            if (erros.Any(erro => erros.Any(e => e.Code == "PasswordTooShort" || 
+                                                 e.Code == "PasswordRequiresNonAlphanumeric" || 
+                                                 e.Code == "PasswordRequiresDigit" || 
+                                                 e.Code == "PasswordRequiresUpper" || 
+                                                 e.Code == "PasswordRequiresLower")))
+            {
+                return BadRequest(new { code = StatusCodes.Status400BadRequest,
+                                        message = "Senha inválida. A senha deve ter no mínimo 8 caracteres, incluindo letras maiúsculas, minúsculas, números e caracteres especiais." });
+            }
+            return BadRequest(result);
+        }
+        await _userManager.AddToRoleAsync(user, "USER");
         var token = await CreateAndStoreTokensAsync(user);
-        return Created(string.Empty, new { user.Id, token });
+        return Created(string.Empty, new { token });
     }
     [AllowAnonymous]
     [HttpPost("login")]
