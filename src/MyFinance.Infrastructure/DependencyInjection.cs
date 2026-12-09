@@ -43,6 +43,7 @@ namespace MyFinance.Infrastructure
                     options.Lockout.AllowedForNewUsers = true;
                 })
                 .AddRoles<IdentityRole<Guid>>()
+                .AddSignInManager()
                 .AddEntityFrameworkStores<MyFinanceDbContext>()
                 .AddDefaultTokenProviders();
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -59,6 +60,15 @@ namespace MyFinance.Infrastructure
                         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Key)),
                         ClockSkew = TimeSpan.FromSeconds(30)
                     };
+                })
+                .AddCookie(IdentityConstants.ApplicationScheme,options =>
+                {
+                    options.Cookie.Name = "MyFinance.Identity";
+                    options.Cookie.HttpOnly = true;
+                    options.Cookie.SecurePolicy = Microsoft.AspNetCore.Http.CookieSecurePolicy.Always;
+                    options.Cookie.SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Strict;
+                    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+                    options.SlidingExpiration = true;
                 });
             services.AddCors(options =>
             {
@@ -66,7 +76,8 @@ namespace MyFinance.Infrastructure
                 {
                     policy.WithOrigins("http://localhost:5173")
                           .AllowAnyHeader()
-                          .AllowAnyMethod();
+                          .AllowAnyMethod()
+                          .AllowCredentials();
                 });
             });
             services.AddAuthorization();

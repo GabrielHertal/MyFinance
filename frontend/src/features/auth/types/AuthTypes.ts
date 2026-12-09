@@ -40,5 +40,4 @@ export interface LoginResponse {
 
 export interface RefreshTokenRequest{
     userId: string
-    refreshToken: string
 }

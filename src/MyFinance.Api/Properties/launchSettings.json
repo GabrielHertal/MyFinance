@@ -14,7 +14,7 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": false,
-      "applicationUrl": "https://localhost:5000;https://localhost:5160",
+      "applicationUrl": "https://localhost:5000;https://localhost:5660",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }

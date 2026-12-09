@@ -6,16 +6,26 @@ import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import { GetUserName } from "../services/HomeService";
 import Auth from "./LoginPage";
+import { Revoke } from "../services/AuthService";
+import { clearAuthSession } from "../../../api/api";
 
 function Home () {
     const navigate = useNavigate();
     const [content, setContent] = useState<ReactNode>();
     const [UserName, setUserName] = useState<string | null>(null);
 
-    function HandleLogout(){
-        confirm("Deseja realmente sair?") && localStorage.removeItem('AuthToken') 
-                                          && localStorage.removeItem('UserId');
-        navigate('/auth');
+    async function HandleLogout(){
+        if(!confirm("Deseja realmente sair?")) return;
+        try{
+            await Revoke();
+        }
+        catch(error){
+            console.error("Não foi possível revogar a sessão no servidor:", error);
+        }
+        finally{
+            clearAuthSession();
+            navigate("/auth");
+        }
     }
     useEffect(() => {
         const FetchUserName = async () => {

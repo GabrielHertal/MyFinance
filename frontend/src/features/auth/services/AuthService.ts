@@ -38,12 +38,10 @@ export async function login(credentials: LoginRequest): Promise<LoginResponse> {
 export async function Refreshtoken(params: RefreshTokenRequest) {
   const response = await api.post(`auth/refresh`,{
     UserId: params.userId,
-    RefreshToken: params.refreshToken
   })
   return response.data
 }
 
-export async function Revoke(UserId:string) {
-  const response = await api.post(`auth/revoke/${UserId}`)
-  return response.data
+export async function Revoke() {
+  await api.post(`auth/revoke`);
 }

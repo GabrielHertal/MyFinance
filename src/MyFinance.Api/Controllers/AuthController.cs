@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using MyFinance.Application.DTOs;
 using MyFinance.Application.Interfaces.Services;
 using MyFinance.Infrastructure.Identity;
+using System.Security.Claims; 
 
 namespace MyFinance.Api.Controllers;
 
@@ -36,21 +37,25 @@ public sealed class AuthController : ControllerBase
             var identity_error = _userManager.ErrorDescriber.DuplicateEmail(request.Email);
             var erros = result.Errors.Select(erro => new {erro.Code, erro.Description}).ToArray();
             if(erros.Any(e => e.Code == nameof(IdentityErrorDescriber.DuplicateEmail)))
-                return Conflict(new { code = StatusCodes.Status409Conflict, message = "E-mail já cadastrado." });
+                return Conflict(new { Code = StatusCodes.Status409Conflict, message = "E-mail já cadastrado." });
             if (erros.Any(erro => erros.Any(e => e.Code == nameof(IdentityErrorDescriber.DuplicateEmail) || 
                                                  e.Code == nameof(IdentityErrorDescriber.PasswordTooShort) || 
                                                  e.Code == nameof(IdentityErrorDescriber.PasswordRequiresNonAlphanumeric) || 
                                                  e.Code == nameof(IdentityErrorDescriber.PasswordRequiresUpper) || 
                                                  e.Code == nameof(IdentityErrorDescriber.PasswordRequiresLower))))
             {
-                return BadRequest(new { code = StatusCodes.Status400BadRequest,
-                                        message = "Senha inválida. A senha deve ter no mínimo 8 caracteres, incluindo letras maiúsculas, minúsculas, números e caracteres especiais." });
+                return BadRequest(new 
+                { 
+                    Code = StatusCodes.Status400BadRequest,
+                    message = "Senha inválida. A senha deve ter no mínimo 8 caracteres, incluindo letras maiúsculas, minúsculas, números e caracteres especiais." 
+                });
             }
             return BadRequest(result);
         }
         await _userManager.AddToRoleAsync(user, "USER");
         var token = await CreateAndStoreTokensAsync(user);
-        return Created(string.Empty, new { token });
+        SetRefreshTokenCookie(token.RefreshToken, token.RefreshTokenExpiresAtUtc);
+        return Created(string.Empty,new LoginResponse(new TokenResponse(token.AccessToken, token.AccessTokenExpiresAtUtc),user.Id));
     }
     [AllowAnonymous]
     [HttpPost("login")]
@@ -60,23 +65,23 @@ public sealed class AuthController : ControllerBase
         {
             return BadRequest(new 
             { 
-                code = StatusCodes.Status400BadRequest, 
-                message = "Requisição inválida." 
+                Code = StatusCodes.Status400BadRequest, 
+                Message = "Requisição inválida." 
             });
         }
         var user = await _userManager.FindByEmailAsync(request.Email);
         if (user is null)
             return Unauthorized(new 
             { 
-                code = StatusCodes.Status401Unauthorized, 
+                Code = StatusCodes.Status401Unauthorized, 
                 message = "E-mail ou senha inválidos." 
             });
         var result = await _signInManager.PasswordSignInAsync(user, request.Password, false, true);
-        if (!result.IsLockedOut)
+        if (result.IsLockedOut)
         {
             return Unauthorized(new
             {
-                code = StatusCodes.Status401Unauthorized,
+                Code = StatusCodes.Status401Unauthorized,
                 message = "Não foi possível realizar o login. Tente novamente em alguns minutos."
             });
         }
@@ -84,43 +89,88 @@ public sealed class AuthController : ControllerBase
         { 
             return Unauthorized(new 
             {
-                code = StatusCodes.Status401Unauthorized, 
+                Code = StatusCodes.Status401Unauthorized, 
                 message = "E-mail ou senha inválidos." 
             });
         }
         var token = await CreateAndStoreTokensAsync(user);
-        SetRefreshTokenCookie(token.RefreshToken);
-        return Ok(new LoginResponse(token.ToString(), user.Id));
+        SetRefreshTokenCookie(token.RefreshToken,token.RefreshTokenExpiresAtUtc);
+        return Ok(new LoginResponse(new TokenResponse(token.AccessToken,token.AccessTokenExpiresAtUtc), user.Id));
     }
     [AllowAnonymous]
     [HttpPost("refresh")]
     public async Task<IActionResult> Refresh(RefreshTokenRequest request)
     {
+        var refreshtoken = Request.Cookies["refreshToken"];
+        if (request is null || string.IsNullOrWhiteSpace(refreshtoken))
+        {
+            ClearRefreshTokenCookie();
+            return Unauthorized(new
+            {
+                Code = StatusCodes.Status401Unauthorized,
+                Message = "Refresh Token inválido ou ausente!"
+            });
+        }
         var user = await _userManager.FindByIdAsync(request.UserId.ToString());
-        if (user is null)
-            return Unauthorized(new { code = StatusCodes.Status401Unauthorized, message = "Refresh token inválido." });
-
+        if(user is null)
+        {
+            ClearRefreshTokenCookie();
+            return Unauthorized(new
+            {
+                Code = StatusCodes.Status401Unauthorized,
+                Message = "Refresh Token inválido"
+            });
+        }
+        
         var storedHash = await _userManager.GetAuthenticationTokenAsync(user, LoginProvider, RefreshTokenName);
         var storedExpiry = await _userManager.GetAuthenticationTokenAsync(user, LoginProvider, RefreshTokenExpiryName);
-        var validExpiry = DateTime.TryParse(storedExpiry, CultureInfo.InvariantCulture,
-            DateTimeStyles.RoundtripKind, out var expiresAt);
+        var validExpiry = DateTime.TryParse(
+            storedExpiry,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.RoundtripKind,
+            out var expirestAt);
 
-        if (storedHash is null || !_tokenService.VerifyRefreshToken(request.RefreshToken, storedHash) ||
-            !validExpiry || expiresAt <= DateTime.UtcNow)
-            return Unauthorized(new { code = StatusCodes.Status401Unauthorized , message = "Refresh token inválido ou expirado." });
-
-        return Ok(new { token = await CreateAndStoreTokensAsync(user) });
-    }
-    [Authorize]
-    [HttpPost("revoke/{userId:guid}")]
-    public async Task<IActionResult> Revoke(Guid userId)
-    {
-        var user = await _userManager.FindByIdAsync(userId.ToString());
-        if (user is not null)
+        if(storedHash is null 
+            || !_tokenService.VerifyRefreshToken(refreshtoken,storedHash) 
+            || !validExpiry 
+            || expirestAt <= DateTime.UtcNow.AddHours(-3))
         {
-            await _userManager.RemoveAuthenticationTokenAsync(user, LoginProvider, RefreshTokenName);
-            await _userManager.RemoveAuthenticationTokenAsync(user, LoginProvider, RefreshTokenExpiryName);
+            ClearRefreshTokenCookie();
+            return Unauthorized(new
+            {
+                Code = StatusCodes.Status401Unauthorized,
+                Message = "Refresh Token inválido ou expirado"
+            });
         }
+        var token = await CreateAndStoreTokensAsync(user);
+        SetRefreshTokenCookie(token.RefreshToken, token.RefreshTokenExpiresAtUtc);
+        return Ok(new
+        {
+            token = new TokenResponse(
+                token.AccessToken,
+                token.AccessTokenExpiresAtUtc)
+        });
+    }
+    [Authorize(AuthenticationSchemes = "Identity.Application")]
+    [HttpPost("revoke")]
+    public async Task<IActionResult> Revoke()
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!Guid.TryParse(userIdClaim, out var userId))
+            return Unauthorized();
+
+        var user = await _userManager.FindByIdAsync(userId.ToString());
+        if (user is null)
+            return Unauthorized();
+
+        await _userManager.RemoveAuthenticationTokenAsync(
+            user, LoginProvider, RefreshTokenName);
+
+        await _userManager.RemoveAuthenticationTokenAsync(
+            user, LoginProvider, RefreshTokenExpiryName);
+        await _signInManager.SignOutAsync();
+        ClearRefreshTokenCookie();
         return NoContent();
     }
     [Authorize]
@@ -129,19 +179,8 @@ public sealed class AuthController : ControllerBase
     {
         var user = await _userManager.FindByIdAsync(userId.ToString());
         if (user is null)
-            return NotFound(new { code = StatusCodes.Status404NotFound, message = "Usuário não encontrado." });
+            return NotFound(new { Code = StatusCodes.Status404NotFound, message = "Usuário não encontrado." });
         return Ok(new { user.Nome });
-    }
-    [Authorize]
-    [HttpPost("{userId:guid}/sign-out")]
-    public async Task<IActionResult> SignOut(Guid userId)
-    {
-        var user = await _userManager.FindByIdAsync(userId.ToString());
-        if (user is not null)
-        {
-            await _signInManager.SignOutAsync();
-        }
-        return NoContent();
     }
     private async Task<TokenDto> CreateAndStoreTokensAsync(ApplicationUser user)
     {
@@ -158,16 +197,26 @@ public sealed class AuthController : ControllerBase
             throw;
         }
     }
-    private void SetRefreshTokenCookie(string refreshToken)
+    private void SetRefreshTokenCookie(string refreshToken, DateTime refreshtokenexpiration)
     {
         var options = new CookieOptions
         {
             HttpOnly = true,
-            Expires = DateTime.UtcNow.AddDays(7),
+            Expires = refreshtokenexpiration,
             SameSite = SameSiteMode.Strict,
             Secure = true,
             Path = "/api/auth"
         };
         Response.Cookies.Append("refreshToken", refreshToken, options);
+    }
+    private void ClearRefreshTokenCookie()
+    {
+        Response.Cookies.Delete("refreshToken", new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Strict,
+            Path = "/api/auth"
+        });
     }
 }

@@ -48,9 +48,7 @@ function Register() {
               }
         } finally {
             setLoading(false);
-            setEmail("");
             setPassword("");
-            setName("");
         }
     }
 
