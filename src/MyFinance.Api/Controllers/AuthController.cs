@@ -1,11 +1,13 @@
-using System.Globalization;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using MyFinance.Application.DTOs;
 using MyFinance.Application.Interfaces.Services;
 using MyFinance.Infrastructure.Identity;
-using System.Security.Claims; 
+using System.Globalization;
+using System.Security.Claims;
 
 namespace MyFinance.Api.Controllers;
 
@@ -30,24 +32,24 @@ public sealed class AuthController : ControllerBase
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterRequest request)
     {
-        var user = new ApplicationUser { Nome = request.Nome, Email = request.Email, UserName = request.Email};
+        var user = new ApplicationUser { Nome = request.Nome, Email = request.Email, UserName = request.Email };
         var result = await _userManager.CreateAsync(user, request.Password);
         if (!result.Succeeded)
         {
             var identity_error = _userManager.ErrorDescriber.DuplicateEmail(request.Email);
-            var erros = result.Errors.Select(erro => new {erro.Code, erro.Description}).ToArray();
-            if(erros.Any(e => e.Code == nameof(IdentityErrorDescriber.DuplicateEmail)))
+            var erros = result.Errors.Select(erro => new { erro.Code, erro.Description }).ToArray();
+            if (erros.Any(e => e.Code == nameof(IdentityErrorDescriber.DuplicateEmail)))
                 return Conflict(new { Code = StatusCodes.Status409Conflict, message = "E-mail já cadastrado." });
-            if (erros.Any(erro => erros.Any(e => e.Code == nameof(IdentityErrorDescriber.DuplicateEmail) || 
-                                                 e.Code == nameof(IdentityErrorDescriber.PasswordTooShort) || 
-                                                 e.Code == nameof(IdentityErrorDescriber.PasswordRequiresNonAlphanumeric) || 
-                                                 e.Code == nameof(IdentityErrorDescriber.PasswordRequiresUpper) || 
+            if (erros.Any(erro => erros.Any(e => e.Code == nameof(IdentityErrorDescriber.DuplicateEmail) ||
+                                                 e.Code == nameof(IdentityErrorDescriber.PasswordTooShort) ||
+                                                 e.Code == nameof(IdentityErrorDescriber.PasswordRequiresNonAlphanumeric) ||
+                                                 e.Code == nameof(IdentityErrorDescriber.PasswordRequiresUpper) ||
                                                  e.Code == nameof(IdentityErrorDescriber.PasswordRequiresLower))))
             {
-                return BadRequest(new 
-                { 
+                return BadRequest(new
+                {
                     Code = StatusCodes.Status400BadRequest,
-                    message = "Senha inválida. A senha deve ter no mínimo 8 caracteres, incluindo letras maiúsculas, minúsculas, números e caracteres especiais." 
+                    message = "Senha inválida. A senha deve ter no mínimo 8 caracteres, incluindo letras maiúsculas, minúsculas, números e caracteres especiais."
                 });
             }
             return BadRequest(result);
@@ -55,26 +57,26 @@ public sealed class AuthController : ControllerBase
         await _userManager.AddToRoleAsync(user, "USER");
         var token = await CreateAndStoreTokensAsync(user);
         SetRefreshTokenCookie(token.RefreshToken, token.RefreshTokenExpiresAtUtc);
-        return Created(string.Empty,new LoginResponse(new TokenResponse(token.AccessToken, token.AccessTokenExpiresAtUtc),user.Id));
+        return Created(string.Empty, new LoginResponse(new TokenResponse(token.AccessToken, token.AccessTokenExpiresAtUtc), user.Id));
     }
     [AllowAnonymous]
     [HttpPost("login")]
     public async Task<ActionResult<LoginResponse>> Login(LoginRequest request)
     {
-        if(request is null)
+        if (request is null)
         {
-            return BadRequest(new 
-            { 
-                Code = StatusCodes.Status400BadRequest, 
-                Message = "Requisição inválida." 
+            return BadRequest(new
+            {
+                Code = StatusCodes.Status400BadRequest,
+                Message = "Requisição inválida."
             });
         }
         var user = await _userManager.FindByEmailAsync(request.Email);
         if (user is null)
-            return Unauthorized(new 
-            { 
-                Code = StatusCodes.Status401Unauthorized, 
-                message = "E-mail ou senha inválidos." 
+            return Unauthorized(new
+            {
+                Code = StatusCodes.Status401Unauthorized,
+                message = "E-mail ou senha inválidos."
             });
         var result = await _signInManager.PasswordSignInAsync(user, request.Password, false, true);
         if (result.IsLockedOut)
@@ -85,17 +87,17 @@ public sealed class AuthController : ControllerBase
                 message = "Não foi possível realizar o login. Tente novamente em alguns minutos."
             });
         }
-        if(!result.Succeeded)
-        { 
-            return Unauthorized(new 
+        if (!result.Succeeded)
+        {
+            return Unauthorized(new
             {
-                Code = StatusCodes.Status401Unauthorized, 
-                message = "E-mail ou senha inválidos." 
+                Code = StatusCodes.Status401Unauthorized,
+                message = "E-mail ou senha inválidos."
             });
         }
         var token = await CreateAndStoreTokensAsync(user);
-        SetRefreshTokenCookie(token.RefreshToken,token.RefreshTokenExpiresAtUtc);
-        return Ok(new LoginResponse(new TokenResponse(token.AccessToken,token.AccessTokenExpiresAtUtc), user.Id));
+        SetRefreshTokenCookie(token.RefreshToken, token.RefreshTokenExpiresAtUtc);
+        return Ok(new LoginResponse(new TokenResponse(token.AccessToken, token.AccessTokenExpiresAtUtc), user.Id));
     }
     [AllowAnonymous]
     [HttpPost("refresh")]
@@ -112,7 +114,7 @@ public sealed class AuthController : ControllerBase
             });
         }
         var user = await _userManager.FindByIdAsync(request.UserId.ToString());
-        if(user is null)
+        if (user is null)
         {
             ClearRefreshTokenCookie();
             return Unauthorized(new
@@ -121,7 +123,7 @@ public sealed class AuthController : ControllerBase
                 Message = "Refresh Token inválido"
             });
         }
-        
+
         var storedHash = await _userManager.GetAuthenticationTokenAsync(user, LoginProvider, RefreshTokenName);
         var storedExpiry = await _userManager.GetAuthenticationTokenAsync(user, LoginProvider, RefreshTokenExpiryName);
         var validExpiry = DateTime.TryParse(
@@ -130,9 +132,9 @@ public sealed class AuthController : ControllerBase
             DateTimeStyles.RoundtripKind,
             out var expirestAt);
 
-        if(storedHash is null 
-            || !_tokenService.VerifyRefreshToken(refreshtoken,storedHash) 
-            || !validExpiry 
+        if (storedHash is null
+            || !_tokenService.VerifyRefreshToken(refreshtoken, storedHash)
+            || !validExpiry
             || expirestAt <= DateTime.UtcNow.AddHours(-3))
         {
             ClearRefreshTokenCookie();
@@ -151,7 +153,7 @@ public sealed class AuthController : ControllerBase
                 token.AccessTokenExpiresAtUtc)
         });
     }
-    [Authorize(AuthenticationSchemes = "Identity.Application")]
+    [Authorize]
     [HttpPost("revoke")]
     public async Task<IActionResult> Revoke()
     {
@@ -164,11 +166,9 @@ public sealed class AuthController : ControllerBase
         if (user is null)
             return Unauthorized();
 
-        await _userManager.RemoveAuthenticationTokenAsync(
-            user, LoginProvider, RefreshTokenName);
+        await _userManager.RemoveAuthenticationTokenAsync(user, LoginProvider, RefreshTokenName);
 
-        await _userManager.RemoveAuthenticationTokenAsync(
-            user, LoginProvider, RefreshTokenExpiryName);
+        await _userManager.RemoveAuthenticationTokenAsync(user, LoginProvider, RefreshTokenExpiryName);
         await _signInManager.SignOutAsync();
         ClearRefreshTokenCookie();
         return NoContent();

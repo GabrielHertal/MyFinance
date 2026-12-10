@@ -1,5 +1,6 @@
 import axios from "axios";
-import type { AxiosError, InternalAxiosRequestConfig } from "axios";
+import type { AxiosError } from "axios";
+import type { RefreshResponse, RetryableRequestConfig } from "../features/auth/types/TokenTypes";
 
 const UrlAPI = import.meta.env.URL_API;
 const refreshUrl = `${UrlAPI}/auth/refresh`; 
@@ -7,16 +8,6 @@ export const api = axios.create({
     baseURL: UrlAPI,
     withCredentials: true,
 });
-
-type RefreshResponse = {
-    token: {
-        accessToken: string;
-        accessTokenExpiresAtUtc: string;
-    };
-};
-type RetryableRequestConfig = InternalAxiosRequestConfig &{
-    _retry?:boolean;
-}
 
 export function clearAuthSession(){
     localStorage.removeItem("AuthToken");
@@ -28,9 +19,9 @@ let refreshPromise: Promise<string> | null = null;
 async function refreshAccessToken(): Promise<string> {
     const userId = localStorage.getItem("UserId");
 
-    // if (!userId) {
-    //     throw new Error("Usuário da sessão não encontrado.");
-    // }
+    if (!userId) {
+        throw new Error("Usuário da sessão não encontrado.");
+    }
 
     if (!refreshPromise) {
         refreshPromise = axios
@@ -87,8 +78,10 @@ api.interceptors.response.use(
         request._retry = true;
 
         try {
-            const accessToken = await refreshAccessToken();
-            request.headers.Authorization = `Bearer ${accessToken}`;
+            if(isAuthRequest){
+                const accessToken = await refreshAccessToken();
+                request.headers.Authorization = `Bearer ${accessToken}`;
+            }
             return api(request);
         } catch (refreshError) {
             clearAuthSession();
