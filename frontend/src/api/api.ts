@@ -1,53 +1,14 @@
 import axios from "axios";
 import type { AxiosError } from "axios";
-import type { RefreshResponse, RetryableRequestConfig } from "../features/auth/types/TokenTypes";
+import type { RetryableRequestConfig } from "../features/auth/types/TokenTypes";
+import { clearAuthSession, refreshAccessToken } from "../features/auth/services/TokenFunctions"
 
-const UrlAPI = import.meta.env.URL_API;
-const refreshUrl = `${UrlAPI}/auth/refresh`; 
+const UrlAPI = import.meta.env.URL_API; 
 export const api = axios.create({
     baseURL: UrlAPI,
     withCredentials: true,
 });
-
-export function clearAuthSession(){
-    localStorage.removeItem("AuthToken");
-    localStorage.removeItem("UserId");
-}
-
-let refreshPromise: Promise<string> | null = null;
-
-async function refreshAccessToken(): Promise<string> {
-    const userId = localStorage.getItem("UserId");
-
-    if (!userId) {
-        throw new Error("Usuário da sessão não encontrado.");
-    }
-
-    if (!refreshPromise) {
-        refreshPromise = axios
-            .post<RefreshResponse>(
-                refreshUrl,
-                { userId },
-                { withCredentials: true }
-            )
-            .then(({ data }) => {
-                const accessToken = data.token?.accessToken;
-
-                if (!accessToken) {
-                    throw new Error("Resposta inválida ao renovar a sessão.");
-                }
-
-                localStorage.setItem("AuthToken", accessToken);
-                return accessToken;
-            })
-            .finally(() => {
-                refreshPromise = null;
-            });
-    }
-
-    return refreshPromise;
-}
-
+//#region Configuração de requisição, adiciona Bearer Token e define que o Content Type é Json
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem('AuthToken');
     if(token){
@@ -56,7 +17,9 @@ api.interceptors.request.use((config) => {
     }
     return config 
 });
+//#endregion
 
+//#region Configuração de response da, contém a lógica de chamada do Refresh Token para o BackEnd
 api.interceptors.response.use(
     (response) => response,
     async (error: AxiosError) => {
@@ -85,7 +48,6 @@ api.interceptors.response.use(
             return api(request);
         } catch (refreshError) {
             clearAuthSession();
-
             if (
                 window.location.pathname !== "/auth" &&
                 window.location.pathname !== "/register"
@@ -97,4 +59,5 @@ api.interceptors.response.use(
         }
     }
 );
+//#endregion
 export default api;

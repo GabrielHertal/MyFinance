@@ -7,7 +7,7 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import { GetUserName } from "../services/HomeService";
 import Auth from "./LoginPage";
 import { Revoke } from "../services/AuthService";
-import { clearAuthSession } from "../../../api/api";
+import { clearAuthSession } from "../../../features/auth/services/TokenFunctions";
 
 function Home () {
     const navigate = useNavigate();
