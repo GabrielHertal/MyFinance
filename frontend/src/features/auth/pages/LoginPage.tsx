@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { login } from "../services/AuthService";
+import { _authService } from "../services/AuthService";
 import type { LoginRequest } from "../types/AuthTypes";
 import axios from "axios";
 
@@ -22,7 +22,7 @@ export function Auth() {
 
         try 
         {
-            const { token, userId } = await login(request);
+            const { token, userId } = await _authService.login(request);
             if (!token?.accessToken) {
                 setError("Não foi possível realizar o login.");
                 return;

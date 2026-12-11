@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Auth from '../features/auth/pages/LoginPage';
-import Home from '../features/auth/pages/HomePage';
+import Home from '../features/home/pages/HomePage';
 import type { ReactNode } from "react";
 import Register from "../features/auth/pages/RegisterPage";
 

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { RegisterRequest } from "../types/AuthTypes";
-import { Register_User } from "../services/AuthService";
+import { _authService } from "../services/AuthService";
 
 
 function Register() {
@@ -26,7 +26,7 @@ function Register() {
         };
 
         try {
-            const { token} = await Register_User(request);
+            const { token} = await _authService.registerUser(request);
             if (!token) {
                 setError("Não foi possível criar sua conta.");
                 console.error("Resposta inválida do servidor:", { token});

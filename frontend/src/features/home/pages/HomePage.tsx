@@ -4,10 +4,10 @@ import { useNavigate } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import "bootstrap-icons/font/bootstrap-icons.css";
-import { GetUserName } from "../services/HomeService";
-import Auth from "./LoginPage";
-import { Revoke } from "../services/AuthService";
-import { clearAuthSession } from "../../../features/auth/services/TokenFunctions";
+import Auth from "../../auth/pages/LoginPage";
+import { Revoke } from "../../token/service/TokenService";
+import { _homeservice } from "../services/HomeService";
+import { clearAuthSession } from "../../token/service/TokenFunctions";
 
 function Home () {
     const navigate = useNavigate();
@@ -38,8 +38,8 @@ function Home () {
                     navigate('/auth');
                     return;
                 }
-                const response = await GetUserName({userId: userId, token: token});
-                setUserName(response.nome);
+                const response = await _homeservice.GetUserName({userId: userId, token: token});
+                setUserName(response.data.nome);
             }
             catch(error)
             {
