@@ -8,8 +8,9 @@ import Auth from "../../auth/pages/LoginPage";
 import { Revoke } from "../../token/service/TokenService";
 import { _homeservice } from "../services/HomeService";
 import { clearAuthSession } from "../../token/service/TokenFunctions";
+import BankPage from "../../bank/pages/bankPage";
 
-function Home () {
+export default function Home () {
     const navigate = useNavigate();
     const [content, setContent] = useState<ReactNode>();
     const [UserName, setUserName] = useState<string | null>(null);
@@ -35,11 +36,11 @@ function Home () {
                 const userId = localStorage.getItem('UserId');
                 if(!token || !userId)
                 {
-                    navigate('/auth');
-                    return;
+                    // navigate('/auth');
+                    // return;
                 }
-                const response = await _homeservice.GetUserName({userId: userId, token: token});
-                setUserName(response.data.nome);
+                // const response = await _homeservice.GetUserName({userId: userId, token: token});
+                // setUserName(response.data.nome);
             }
             catch(error)
             {
@@ -62,6 +63,9 @@ function Home () {
             case "/auth":
                 setContent(<Auth />);
                 break;
+            case "/bank":
+                setContent(<BankPage />);
+                break;
         }
     };
     return (
@@ -75,22 +79,12 @@ function Home () {
                         <ul className="nav nav-pills flex-column mb-sm-auto mb-0 align-items-center align-items-sm-center" id="menu">
                             <li className="nav-item">
                                 <a href="#" className="nav-link align-middle px-0" onClick={() => HandleNavigation("/")}>
-                                    <i className="fs-4 bi-house"></i> <span className="ms-1 d-none d-sm-inline">Home</span>
+                                    <i className="fs-4 bi-house"></i> <span className="ms-1 d-none d-sm-inline">Visão Geral</span>
                                 </a>
                             </li>
                             <li>
-                                <a href="#" className="nav-link px-0 align-middle" onClick={() => HandleNavigation("/tarefas")}>
-                                    <i className="fs-4 bi-table"></i> <span className="ms-1 d-none d-sm-inline">Tarefas</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="#" className="nav-link px-0 align-middle" onClick={() => HandleNavigation("/users")}>
-                                    <i className="fs-4 bi-speedometer2"></i> <span className="ms-1 d-none d-sm-inline">Usuários</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="#" className="nav-link px-0 align-middle" onClick={() => HandleNavigation("/quadros")}>
-                                    <i className="fs-4 bi-speedometer2"></i> <span className="ms-1 d-none d-sm-inline">Quadros</span>
+                                <a href="#" className="nav-link px-0 align-middle" onClick={() => HandleNavigation("/bank")}>
+                                    <i className="fs-4 bi-table"></i> <span className="ms-1 d-none d-sm-inline">Contas Bancárias</span>
                                 </a>
                             </li>
                         </ul>
@@ -112,4 +106,3 @@ function Home () {
         </div>
     );
 }
-export default Home;
