@@ -3,9 +3,7 @@ import type { LoginRequest, LoginResponse, RegisterRequest, RegisterResponse, Re
 import axios from "axios"
 
 class AuthService extends BaseService {
-  async registerUser(
-    credentials: RegisterRequest
-  ): Promise<RegisterResponse> {
+  async registerUser(credentials: RegisterRequest): Promise<RegisterResponse> {
     try {
       const response = await this.post<RegisterResponse, RegisterRequest>(
         "auth/register",

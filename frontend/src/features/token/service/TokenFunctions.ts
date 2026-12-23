@@ -1,40 +1,25 @@
-import axios from "axios";
-import type { RefreshResponse } from "../types/TokenTypes";
-
-const UrlAPI = import.meta.env.URL_API; 
-const refreshUrl = `${UrlAPI}/auth/refresh`;
-let refreshPromise: Promise<string> | null = null;
+import { _tokenService } from "./TokenService";
 
 export function clearAuthSession(){
     localStorage.removeItem("AuthToken");
     localStorage.removeItem("UserId");
+    localStorage.removeItem("RefreshToken");
 }
 
-export async function refreshAccessToken(): Promise<string> {
+export async function refreshAccessToken()  {
     const userId = localStorage.getItem("UserId");
-
+    const refreshToken = localStorage.getItem("RefreshToken");
+    
     if (!userId) {
         throw new Error("Usuário da sessão não encontrado.");
     }
-    if (!refreshPromise) {
-        refreshPromise = axios
-            .post<RefreshResponse>(
-                refreshUrl,
-                { userId },
-                { withCredentials: true }
-            )
-            .then(({ data }) => {
-                const accessToken = data.token?.accessToken;
-
-                if (!accessToken) {
-                    throw new Error("Resposta inválida ao renovar a sessão.");
-                }
-                localStorage.setItem("AuthToken", accessToken);
-                return accessToken;
-            })
-            .finally(() => {
-                refreshPromise = null;
-            });
+    if (!refreshToken) {
+        throw new Error("Refresh Token não encontrado!");
     }
-    return refreshPromise;
+    
+    const response = await _tokenService.Refreshtoken({userId: userId, RefreshToken:refreshToken});
+    localStorage.setItem("AuthToken", response.token.accessToken)
+    localStorage.setItem("RefreshToken", response.token.refreshToken)
+    return response.token.accessToken;
+
 }

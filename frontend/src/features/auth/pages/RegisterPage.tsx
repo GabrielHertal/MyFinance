@@ -213,7 +213,7 @@ function Register() {
                                     <span className="text-secondary">
                                         Já possui uma conta?
                                     </span>
-                                    <Link to="/home" className="text-primary text-decoration-none fw-semibold ms-1">
+                                    <Link to="/" className="text-primary text-decoration-none fw-semibold ms-1">
                                         Entrar
                                     </Link>
                                 </div>

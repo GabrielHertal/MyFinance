@@ -1,6 +1,6 @@
 import axios, {type AxiosError, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse} from "axios";
 import type { RetryableRequestConfig } from "../features/token/types/TokenTypes";
-import { clearAuthSession,refreshAccessToken, } from "../features/token/service/TokenFunctions";
+import { clearAuthSession,refreshAccessToken } from "../features/token/service/TokenFunctions";
   
 class ApiClient {
   private readonly client: AxiosInstance;
@@ -32,9 +32,9 @@ class ApiClient {
         const request = error.config as RetryableRequestConfig | undefined;
 
         const isAuthRequest =
-          request?.url?.includes("/auth/login") ||
-          request?.url?.includes("/auth/register") ||
-          request?.url?.includes("/auth/refresh");
+          request?.url?.includes("auth/login") ||
+          request?.url?.includes("auth/register") ||
+          request?.url?.includes("auth/refresh");
 
         if (
           error.response?.status !== 401 ||
@@ -48,10 +48,8 @@ class ApiClient {
         request._retry = true;
 
         try {
-          if(!isAuthRequest){
-            const accessToken = await refreshAccessToken();
-            request.headers.Authorization = `Bearer ${accessToken}`;
-          }
+          const accessToken = await refreshAccessToken();
+          request.headers.Authorization = `Bearer ${accessToken}`;
           return this.client(request);
         } catch (refreshError) {
           clearAuthSession();

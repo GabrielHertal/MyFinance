@@ -37,7 +37,3 @@ export interface LoginResponse {
     token: LoginTokenResponse
     userId: string
 }
-
-export interface RefreshTokenRequest{
-    userId: string
-}

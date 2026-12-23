@@ -1,13 +1,40 @@
-import api from "../../../api/api";
-import type { RefreshTokenRequest } from "../../auth/types/AuthTypes";
+import TokenApi from "../../../api/TokenApi";
+import type { RefreshTokenRequest } from "../types/TokenTypes";
 
-export async function Refreshtoken(params: RefreshTokenRequest) {
-    const response = await api.post(`auth/refresh`,{
-      UserId: params.userId,
-    })
-    return response.data
+class TokenService {
+  async Refreshtoken(params: RefreshTokenRequest) {
+    try {
+      const response = await TokenApi.post(
+        "auth/refresh",
+        params
+      );
+      return response.data;
+    }
+    catch(error: unknown) {
+      console.error("Erro ao atualizar Token: ", error);
+      throw error;
+    }
   }
   
-  export async function Revoke() {
-    await api.post(`auth/revoke`);
+  async Revoke(userId: string) {
+    try {
+      const token = localStorage.getItem("AuthToken");
+      await TokenApi.post(
+        `auth/${userId}/revoke`,
+        undefined,
+        {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+    }
+    catch(error: unknown) {
+      console.error("Erro ao revogar Tokens: ", error);
+      throw error;
+    }
   }
+}
+
+export const _tokenService = new TokenService();

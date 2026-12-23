@@ -18,7 +18,7 @@ export default function App() {
         }
         else
         {
-          navigate('/home');
+          navigate('/');
         }
       }
       catch(error)
@@ -28,7 +28,7 @@ export default function App() {
         navigate('/auth');
       }
     }
-    // CheckToken();
+    CheckToken();
   }, [navigate]);
   return <AppRoutes />;
 }

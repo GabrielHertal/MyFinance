@@ -5,20 +5,23 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import Auth from "../../auth/pages/LoginPage";
-import { Revoke } from "../../token/service/TokenService";
 import { _homeservice } from "../services/HomeService";
 import { clearAuthSession } from "../../token/service/TokenFunctions";
-import BankPage from "../../bank/pages/bankPage";
+import BankPage from "../../bank/pages/BankPage";
+import { _tokenService } from "../../token/service/TokenService";
 
 export default function Home () {
     const navigate = useNavigate();
     const [content, setContent] = useState<ReactNode>();
     const [UserName, setUserName] = useState<string | null>(null);
+    const [Userid, setUserId] = useState<string | null>(null);
 
     async function HandleLogout(){
         if(!confirm("Deseja realmente sair?")) return;
         try{
-            await Revoke();
+            if (Userid) {
+                await _tokenService.Revoke(Userid);
+            }
         }
         catch(error){
             console.error("Não foi possível revogar a sessão no servidor:", error);
@@ -36,24 +39,20 @@ export default function Home () {
                 const userId = localStorage.getItem('UserId');
                 if(!token || !userId)
                 {
-                    // navigate('/auth');
-                    // return;
+                    navigate('/auth');
+                    return;
                 }
-                // const response = await _homeservice.GetUserName({userId: userId, token: token});
-                // setUserName(response.data.nome);
+                const response = await _homeservice.GetUserName({userId: userId, token: token});
+                setUserName(response.data.nome);    
+                setUserId(userId);
             }
             catch(error)
             {
-                localStorage.removeItem('AuthToken');
                 console.error("Erro ao validar Token:", error);
                 navigate('/auth');
             }
         };
         FetchUserName();
-        const HandleSetUserNameLoggedIn = () => {
-            FetchUserName();
-        };
-        window.addEventListener('SetUserNameLoggedIn', HandleSetUserNameLoggedIn);
     }, [navigate]);
     const HandleNavigation = (path: string) => {
         switch (path) {
@@ -73,8 +72,8 @@ export default function Home () {
             <div className="row flex-nowrap">
                 <div className="col-auto col-md-3 col-xl-2 px-sm-2 px-0 bg-dark">
                     <div className="d-flex flex-column align-items-center align-items-sm-start px-3 pt-2 text-white min-vh-100">
-                        <a href="#" className="d-flex align-items-center pb-3 mb-md-0 me-md-auto text-white text-decoration-none">
-                            <span className="fs-5 d-none d-sm-inline">My Finance</span>
+                        <a href="#" className="d-flex align-items-center pb-3 mb-md-0 me-md-auto text-white text-decoration-none" onClick={() => HandleNavigation("/")}>
+                            <span className="fs-5 d-none d-sm-inline" >My Finance</span>
                         </a>
                         <ul className="nav nav-pills flex-column mb-sm-auto mb-0 align-items-center align-items-sm-center" id="menu">
                             <li className="nav-item">

@@ -1,151 +1,129 @@
-import { useState, type FormEvent } from 'react';
-
-type BankAccount = {
-	id: number;
-	bank: string;
-	owner: string;
-	type: string;
-	agency: string;
-	number: string;
-	balance: number;
-};
-
-const inputStyle = {
-	width: '100%',
-	boxSizing: 'border-box' as const,
-	padding: '11px 12px',
-	border: '1px solid #d8dee8',
-	borderRadius: 8,
-	fontSize: 14,
-	color: '#202938',
-	background: '#fff',
-};
-
-const labelStyle = {
-	display: 'block',
-	marginBottom: 7,
-	color: '#344054',
-	fontSize: 13,
-	fontWeight: 600 as const,
-};
+import { useState, type SyntheticEvent } from 'react';
+import type { BankAccount } from '../types/BankTypes';
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap/dist/js/bootstrap.bundle.min.js";
+import "bootstrap-icons/font/bootstrap-icons.css";
 
 export default function BankPage() {
 	const [accounts, setAccounts] = useState<BankAccount[]>([]);
-	const [bank, setBank] = useState('');
-	const [owner, setOwner] = useState('');
-	const [type, setType] = useState('Conta corrente');
-	const [agency, setAgency] = useState('');
-	const [number, setNumber] = useState('');
-	const [balance, setBalance] = useState('');
+	const [isModalOpen, setIsModalOpen] = useState(false);
+	const [nomebanco, setBanco] = useState('');
+	const [tipo, setTipo] = useState('Conta corrente');
+	const [saldo, setSaldo] = useState('');
+	const [pix, setPix] = useState('');
 
-	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+	const resetForm = () => {
+		setBanco('');
+		setTipo('Conta corrente');
+		setSaldo('');
+	};
+
+	const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		setAccounts((current) => [
-			...current,
-			{
-				id: Date.now(),
-				bank: bank.trim(),
-				owner: owner.trim(),
-				type,
-				agency: agency.trim(),
-				number: number.trim(),
-				balance: Number(balance.replace(',', '.')) || 0,
-			},
-		]);
-		setBank('');
-		setOwner('');
-		setType('Conta corrente');
-		setAgency('');
-		setNumber('');
-		setBalance('');
+		resetForm();
+		setIsModalOpen(false);
 	};
 
 	const formatCurrency = (value: number) =>
 		new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
 	return (
-		<main style={{ minHeight: '100vh', padding: '36px 24px', background: '#f5f7fb', color: '#202938', fontFamily: 'Arial, sans-serif' }}>
-			<div style={{ width: '100%', maxWidth: 1040, margin: '0 auto' }}>
-				<header style={{ marginBottom: 28 }}>
-					<p style={{ margin: '0 0 8px', color: '#65728a', fontSize: 14 }}>FINANÇAS / CONTAS</p>
-					<h1 style={{ margin: 0, fontSize: 30, letterSpacing: '-0.5px' }}>Contas bancárias</h1>
-					<p style={{ margin: '9px 0 0', color: '#667085', fontSize: 15 }}>
-						Cadastre e organize as contas usadas no seu controle financeiro.
-					</p>
+		<main className="min-vh-100 py-4 bg-light">
+			<div className="container-xl">
+				<header className="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+					<div>
+						<h1 className="h2 mb-1 text-dark">Contas bancárias</h1>
+						<p className="text-secondary mb-0">Gerencie suas contas e saldos</p>
+					</div>
+					<button type="button" className="btn btn-primary px-4 py-2 fw-semibold" onClick={() => setIsModalOpen(true)}>
+						<i className="bi bi-plus-lg me-2" aria-hidden="true" />
+						Cadastrar conta
+					</button>
 				</header>
 
-				<section style={{ padding: 24, border: '1px solid #e5e9f0', borderRadius: 12, background: '#fff', boxShadow: '0 2px 8px rgba(16, 24, 40, 0.04)' }}>
-					<h2 style={{ margin: '0 0 20px', fontSize: 18 }}>Cadastrar conta</h2>
-					<form onSubmit={handleSubmit}>
-						<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 18 }}>
-							<label>
-								<span style={labelStyle}>Banco ou instituição</span>
-								<input style={inputStyle} value={bank} onChange={(event) => setBank(event.target.value)} placeholder="Ex.: Banco do Brasil" required />
-							</label>
-							<label>
-								<span style={labelStyle}>Titular da conta</span>
-								<input style={inputStyle} value={owner} onChange={(event) => setOwner(event.target.value)} placeholder="Nome do titular" required />
-							</label>
-							<label>
-								<span style={labelStyle}>Tipo de conta</span>
-								<select style={inputStyle} value={type} onChange={(event) => setType(event.target.value)}>
-									<option>Conta corrente</option>
-									<option>Conta poupança</option>
-									<option>Conta de pagamento</option>
-									<option>Conta investimento</option>
-								</select>
-							</label>
-							<label>
-								<span style={labelStyle}>Agência</span>
-								<input style={inputStyle} value={agency} onChange={(event) => setAgency(event.target.value)} placeholder="0001" required />
-							</label>
-							<label>
-								<span style={labelStyle}>Número da conta</span>
-								<input style={inputStyle} value={number} onChange={(event) => setNumber(event.target.value)} placeholder="00000-0" required />
-							</label>
-							<label>
-								<span style={labelStyle}>Saldo inicial (R$)</span>
-								<input style={inputStyle} type="number" step="0.01" value={balance} onChange={(event) => setBalance(event.target.value)} placeholder="0,00" />
-							</label>
+				{isModalOpen && (
+					<div className="modal fade show d-block" tabIndex={-1} role="presentation" onClick={() => setIsModalOpen(false)} style={{ backgroundColor: 'rgba(16, 24, 40, 0.55)' }}>
+						<div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="document" onClick={(event) => event.stopPropagation()}>
+							<section className="modal-content shadow" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+								<div className="modal-header">
+									<h2 className="modal-title fs-5 w-100 text-center" id="account-modal-title">Cadastrar conta</h2>
+									<button type="button" className="btn-close" aria-label="Fechar modal" onClick={() => setIsModalOpen(false)} />
+								</div>
+								<form onSubmit={handleSubmit}>
+									<div className="modal-body">
+										<div className="row g-3">
+											<div className="col-md-6">
+												<label className="form-label">Banco ou instituição</label>
+												<input className="form-control" value={nomebanco} onChange={(event) => setBanco(event.target.value)} placeholder="Ex.: Banco do Brasil" required />
+											</div>
+											<div className="col-md-6">
+												<label className="form-label">Tipo de conta</label>
+												<select className="form-select" value={tipo} onChange={(event) => setTipo(event.target.value)}>
+													<option>Conta corrente</option>
+													<option>Conta poupança</option>
+													<option>Dinheiro Físico</option>
+													<option>Conta de investimento</option>
+												</select>
+											</div>
+											<div className="col-md-6">
+												<label className="form-label">Saldo inicial (R$)</label>
+												<input className="form-control" type="number" step="0.01" value={saldo} onChange={(event) => setSaldo(event.target.value)} placeholder="0,00" />
+											</div>
+											<div className="col-md-6">
+												<label className="form-label">Chave PIX</label>
+												<input className="form-control" type="string" value={pix} onChange={(event) => setPix(event.target.value)} placeholder="CPF,Telefone,E-mail.." />
+											</div>
+										</div>
+									</div>
+									<div className="modal-footer">
+										<button type="button" className="btn btn-outline-danger me-auto" onClick={() => setIsModalOpen(false)}>Cancelar</button>
+										<button type="submit" className="btn btn-primary">Adicionar conta</button>
+									</div>
+								</form>
+							</section>
 						</div>
-						<div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 22 }}>
-							<button type="submit" style={{ padding: '11px 18px', border: 0, borderRadius: 8, background: '#2563eb', color: '#fff', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
-								Adicionar conta
-							</button>
-						</div>
-					</form>
-				</section>
+					</div>
+				)}
 
-				<section style={{ marginTop: 28 }}>
-					<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-						<h2 style={{ margin: 0, fontSize: 19 }}>Suas contas</h2>
-						<span style={{ color: '#667085', fontSize: 13 }}>{accounts.length} {accounts.length === 1 ? 'conta cadastrada' : 'contas cadastradas'}</span>
+				<section className="mt-4">
+					<div className="d-flex align-items-center justify-content-between mb-3">
+						<h2 className="h5 mb-0 text-dark">Suas contas</h2>
+						<span className="badge text-bg-light border text-secondary fw-normal">
+							{accounts.length} {accounts.length === 1 ? 'conta cadastrada' : 'contas cadastradas'}
+						</span>
 					</div>
 					{accounts.length === 0 ? (
-						<div style={{ padding: '34px 20px', border: '1px dashed #cbd3df', borderRadius: 12, background: '#fff', textAlign: 'center' }}>
-							<p style={{ margin: '0 0 6px', fontWeight: 600 }}>Nenhuma conta cadastrada</p>
-							<p style={{ margin: 0, color: '#667085', fontSize: 14 }}>Preencha o formulário acima para adicionar sua primeira conta.</p>
+						<div className="card border border-2 border-dashed shadow-sm">
+							<div className="card-body py-5 px-3 text-center">
+								<div className="display-6 text-primary mb-2" aria-hidden="true">
+									<i className="bi bi-bank" />
+								</div>
+								<p className="fw-semibold mb-1">Nenhuma conta cadastrada</p>
+								<p className="text-secondary small mb-0">Preencha o formulário acima para adicionar sua primeira conta.</p>
+							</div>
 						</div>
 					) : (
-						<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
+						<div className="row g-3">
 							{accounts.map((account) => (
-								<article key={account.id} style={{ padding: 20, border: '1px solid #e5e9f0', borderRadius: 12, background: '#fff' }}>
-									<div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-										<div>
-											<h3 style={{ margin: '0 0 5px', fontSize: 16 }}>{account.bank}</h3>
-											<span style={{ color: '#667085', fontSize: 13 }}>{account.type}</span>
+								<div className="col-12 col-md-6 col-xl-4" key={account.Id}>
+									<article className="card h-100 border-0 shadow-sm">
+										<div className="card-body p-4">
+											<div className="d-flex align-items-start justify-content-between gap-3 mb-3">
+												<div>
+													<h3 className="h6 mb-1 text-dark">{account.Nome}</h3>
+													<span className="text-secondary small">{account.Tipo}</span>
+												</div>
+												<span className="badge rounded-pill text-bg-primary bg-opacity-10 text-primary px-3 py-2">
+													<i className="bi bi-check-circle me-1" aria-hidden="true" />Ativa
+												</span>
+											</div>
+											<div className="border-top pt-3">
+												<span className="text-secondary small">Saldo inicial</span>
+												<p className="h4 mb-0 mt-1 fw-bold text-dark">{formatCurrency(account.Saldo)}</p>
+											</div>
 										</div>
-										<span style={{ alignSelf: 'flex-start', padding: '5px 9px', borderRadius: 20, background: '#eff6ff', color: '#2457b2', fontSize: 12 }}>
-											Ativa
-										</span>
-									</div>
-									<p style={{ margin: '18px 0 7px', color: '#667085', fontSize: 13 }}>Ag. {account.agency} · Conta {account.number}</p>
-									<p style={{ margin: '0 0 14px', color: '#667085', fontSize: 13 }}>Titular: {account.owner}</p>
-									<div style={{ paddingTop: 14, borderTop: '1px solid #eef0f4' }}>
-										<span style={{ color: '#667085', fontSize: 12 }}>Saldo inicial</span>
-										<p style={{ margin: '4px 0 0', fontSize: 20, fontWeight: 700 }}>{formatCurrency(account.balance)}</p>
-									</div>
-								</article>
+									</article>
+								</div>
 							))}
 						</div>
 					)}

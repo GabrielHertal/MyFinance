@@ -29,8 +29,8 @@ export function Auth() {
             }
             localStorage.setItem("AuthToken", token.accessToken);
             localStorage.setItem("UserId", userId);
-            
-            navigate("/home");
+            localStorage.setItem("RefreshToken", token.refreshToken)
+            navigate("/");
         } 
         catch (erro) 
         {

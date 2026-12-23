@@ -1,4 +1,4 @@
-import api from "./api";
+import api from "./Api";
 
 export class BaseService {
   protected get<T>(url: string) {

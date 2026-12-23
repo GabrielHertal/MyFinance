@@ -2,7 +2,7 @@ import type { HomeRequest, HomeResponse } from "../types/HomeTypes"
 import { BaseService } from "../../../api/BaseService";
 
 class HomeService extends BaseService{
-  GetUserName(params: HomeRequest){
+  async GetUserName(params: HomeRequest){
     return this.get<HomeResponse>(`/auth/${params.userId}/nome`)
   }
 }

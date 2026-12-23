@@ -57,7 +57,7 @@ public sealed class AuthController : ControllerBase
         await _userManager.AddToRoleAsync(user, "USER");
         var token = await CreateAndStoreTokensAsync(user);
         SetRefreshTokenCookie(token.RefreshToken, token.RefreshTokenExpiresAtUtc);
-        return Created(string.Empty, new LoginResponse(new TokenResponse(token.AccessToken, token.AccessTokenExpiresAtUtc), user.Id));
+        return Created(string.Empty, new LoginResponse(new TokenResponse(token.AccessToken, token.AccessTokenExpiresAtUtc,token.RefreshToken,token.RefreshTokenExpiresAtUtc), user.Id));
     }
     [AllowAnonymous]
     [HttpPost("login")]
@@ -97,14 +97,13 @@ public sealed class AuthController : ControllerBase
         }
         var token = await CreateAndStoreTokensAsync(user);
         SetRefreshTokenCookie(token.RefreshToken, token.RefreshTokenExpiresAtUtc);
-        return Ok(new LoginResponse(new TokenResponse(token.AccessToken, token.AccessTokenExpiresAtUtc), user.Id));
+        return Ok(new LoginResponse(new TokenResponse(token.AccessToken, token.AccessTokenExpiresAtUtc,token.RefreshToken,token.RefreshTokenExpiresAtUtc), user.Id));
     }
     [AllowAnonymous]
     [HttpPost("refresh")]
     public async Task<IActionResult> Refresh(RefreshTokenRequest request)
     {
-        var refreshtoken = Request.Cookies["refreshToken"];
-        if (request is null || string.IsNullOrWhiteSpace(refreshtoken))
+        if (request is null || string.IsNullOrWhiteSpace(request.RefreshToken))
         {
             ClearRefreshTokenCookie();
             return Unauthorized(new
@@ -133,7 +132,7 @@ public sealed class AuthController : ControllerBase
             out var expirestAt);
 
         if (storedHash is null
-            || !_tokenService.VerifyRefreshToken(refreshtoken, storedHash)
+            || !_tokenService.VerifyRefreshToken(request.RefreshToken, storedHash)
             || !validExpiry
             || expirestAt <= DateTime.UtcNow.AddHours(-3))
         {
@@ -150,18 +149,15 @@ public sealed class AuthController : ControllerBase
         {
             token = new TokenResponse(
                 token.AccessToken,
-                token.AccessTokenExpiresAtUtc)
+                token.AccessTokenExpiresAtUtc,
+                token.RefreshToken,
+                token.RefreshTokenExpiresAtUtc)
         });
     }
     [Authorize]
-    [HttpPost("revoke")]
-    public async Task<IActionResult> Revoke()
+    [HttpPost("{userId:guid}/revoke")]
+    public async Task<IActionResult> Revoke(Guid userId)
     {
-        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        if (!Guid.TryParse(userIdClaim, out var userId))
-            return Unauthorized();
-
         var user = await _userManager.FindByIdAsync(userId.ToString());
         if (user is null)
             return Unauthorized();
