@@ -7,5 +7,6 @@ namespace MyFinance.Application.DTOs
                                  ,decimal Saldo
                                  ,Guid UsuarioId
                                  ,TipoConta Tipo
+                                 ,string pix
                                  ,bool Ativo);
 }

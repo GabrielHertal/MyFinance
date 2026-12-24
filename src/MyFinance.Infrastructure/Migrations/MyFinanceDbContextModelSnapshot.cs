@@ -263,13 +263,17 @@ namespace MyFinance.Infrastructure.Migrations
 
                     b.Property<DateTime>("DataCriacao")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp")
+                        .HasColumnType("timestamptz")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Pix")
+                        .HasColumnType("varchar(100)")
+                        .HasComment("Chave Pix configurada na conta");
 
                     b.Property<decimal>("Saldo")
                         .ValueGeneratedOnAdd()

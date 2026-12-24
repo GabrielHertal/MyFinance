@@ -5,7 +5,7 @@ using MyFinance.Application.Interfaces.Services;
 
 namespace MyFinance.Api.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/cartao")]
     [ApiController]
     [Authorize(Roles = "Admin,User")]
     public class CartaoController : ControllerBase
@@ -19,14 +19,6 @@ namespace MyFinance.Api.Controllers
         public async Task<IActionResult> CreateCartaoAsync([FromBody] CriarCartaoRequest request, CancellationToken cancellationToken = default)
         {
             var result = await _cartaoservice.CreateCartaoAsync(request, cancellationToken);
-            if (result.IsSuccess)
-                return Ok(result.Value);
-            return BadRequest(result.Error);
-        }
-        [HttpGet("GetAll/{usuarioId}")]
-        public async Task<IActionResult> GetAllCartoesAsync(Guid usuarioId, CancellationToken cancellationToken = default)
-        {
-            var result = await _cartaoservice.GetAllCartoesAsync(cancellationToken);
             if (result.IsSuccess)
                 return Ok(result.Value);
             return BadRequest(result.Error);

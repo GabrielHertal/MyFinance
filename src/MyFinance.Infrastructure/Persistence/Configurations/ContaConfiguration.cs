@@ -32,8 +32,11 @@ namespace MyFinance.Infrastructure.Persistence.Configurations
                 .IsRequired()
                 .HasDefaultValue(true);
             builder.Property(c => c.DataCriacao)
-                .HasColumnType("timestamp")
+                .HasColumnType("timestamptz")
                 .HasDefaultValueSql("CURRENT_TIMESTAMP");
+            builder.Property(c => c.Pix)
+                .HasColumnType("varchar(100)")
+                .HasComment("Chave Pix configurada na conta");
             //Foregn Key
             builder.HasOne<ApplicationUser>()
                 .WithMany()

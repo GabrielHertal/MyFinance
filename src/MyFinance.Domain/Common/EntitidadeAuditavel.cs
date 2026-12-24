@@ -2,11 +2,11 @@
 {
     public class EntitidadeAuditavel : BaseEntidade
     {
-        public DateTime DataCriacao { get; private set; } = DateTime.UtcNow;
+        public DateTime DataCriacao { get; private set; } = DateTime.UtcNow.AddHours(-3);
         public DateTime? DataAtualizacao { get; private set; }
         protected void AtualizarDataAtualizacao()
         {
-            DataAtualizacao = DateTime.Now;
+            DataAtualizacao = DateTime.UtcNow;
         }
     }
 }

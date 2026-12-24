@@ -10,6 +10,7 @@ namespace MyFinance.Domain.Entities
         public Guid UsuarioId { get; private set; }
         public TipoConta Tipo { get; private set; }
         public bool Ativo { get; private set; } = true;
+        public string? Pix { get; private set; }
         public void Ativar()
         {
             Ativo = true;
@@ -59,7 +60,7 @@ namespace MyFinance.Domain.Entities
             Tipo = tipoConta;
             AtualizarDataAtualizacao();
         }
-        public Conta(Guid usuarioId, string nome, decimal saldo, TipoConta tipoConta)
+        public Conta(Guid usuarioId, string nome, decimal saldo, TipoConta tipoConta, string pix)
         {
             if (usuarioId == Guid.Empty)
                 throw new ArgumentException("O Id do usuário não pode ser vazio!", nameof(usuarioId));
@@ -71,6 +72,7 @@ namespace MyFinance.Domain.Entities
             Nome = nome;
             Saldo = saldo;
             Tipo = tipoConta;
+            Pix = pix;
         }
         protected Conta()
         {

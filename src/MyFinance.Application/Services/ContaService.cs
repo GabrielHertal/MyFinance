@@ -21,7 +21,8 @@ namespace MyFinance.Application.Services
             var conta = new Conta(request.UsuarioId
                                 , request.nome
                                 , request.saldoInicial
-                                , request.tipo);
+                                , request.tipo
+                                , request.pix);
             try
             {
                 await _contarepository.CreateContaAsync(conta);
@@ -34,27 +35,13 @@ namespace MyFinance.Application.Services
                 throw;
             }
         }
-        public async Task<Result<IReadOnlyList<ContaDto>>> GetAllContasAsync(Guid usuarioId, CancellationToken cancellationToken = default)
-        {
-            try
-            {
-                var contas = await _contarepository.GetAllContasAsync();
-                var contasDto = contas.Select(c => new ContaDto(c.Id, c.Nome, c.Saldo, c.UsuarioId, c.Tipo, c.Ativo)).ToList();
-                return Result<IReadOnlyList<ContaDto>>.Success(contasDto);
-            }
-            catch
-            {
-                return Result<IReadOnlyList<ContaDto>>.Failure(Error.Unexpected());
-                throw;
-            }
-        }
         public async Task<Result<IReadOnlyList<ContaDto>>> GetContaByIdAsync(Guid contaId, CancellationToken cancellationToken = default)
         {
             try
             {
                 var conta = await _contarepository.GetContaByIdAsync(contaId);
                 if (conta == null) return Result<IReadOnlyList<ContaDto>>.Failure(Error.NotFound("Conta não encontrada"));
-                var contaDto = new ContaDto(conta.Id, conta.Nome, conta.Saldo, conta.UsuarioId, conta.Tipo, conta.Ativo);
+                var contaDto = new ContaDto(conta.Id, conta.Nome, conta.Saldo, conta.UsuarioId, conta.Tipo, conta.Pix!, conta.Ativo);
                 return Result<IReadOnlyList<ContaDto>>.Success(new List<ContaDto> { contaDto });
             }
             catch
@@ -68,7 +55,11 @@ namespace MyFinance.Application.Services
             try
             {
                 var contas = await _contarepository.GetContasByUserAsync(usuarioId);
-                var contasDto = contas.Select(c => new ContaDto(c.Id, c.Nome, c.Saldo, c.UsuarioId, c.Tipo, c.Ativo)).ToList();
+                if(contas is null)
+                {
+                    return Result<IReadOnlyList<ContaDto>>.Failure(Error.NotFound("Nenhuma conta encontrada!"));
+                }
+                var contasDto = contas.Select(c => new ContaDto(c.Id, c.Nome, c.Saldo, c.UsuarioId, c.Tipo, c.Pix!, c.Ativo)).ToList();
                 return Result<IReadOnlyList<ContaDto>>.Success(contasDto);
             }
             catch

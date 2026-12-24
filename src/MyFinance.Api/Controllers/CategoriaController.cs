@@ -6,7 +6,7 @@ using MyFinance.Shared.Results;
 
 namespace MyFinance.Api.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/categoria")]
     [ApiController]
     [Authorize(Roles = "Admin,User")]
     public class CategoriaController : ControllerBase
@@ -22,14 +22,6 @@ namespace MyFinance.Api.Controllers
             var result = await _categoriaservice.CreateCategoriaAsync(request, cancellationToken);
             if (result.IsSuccess)
                 return Created(string.Empty, new { CategoriaId = result.Value });
-            return BadRequest(new { Erro = result.Errors.Select(x => new { x.Code, x.Message }) });
-        }
-        [HttpGet("GetAll")]
-        public async Task<IActionResult> GetAllCategorias([FromBody] Guid UserId, CancellationToken cancellationToken)
-        {
-            var result = await _categoriaservice.GetAllCategoriasAsync(UserId, cancellationToken);
-            if (result.IsSuccess)
-                return Ok(result.Value);
             return BadRequest(new { Erro = result.Errors.Select(x => new { x.Code, x.Message }) });
         }
         [HttpGet("GetById")]
