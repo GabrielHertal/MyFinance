@@ -3,7 +3,8 @@ import Auth from '../features/auth/pages/LoginPage';
 import Home from '../features/home/pages/HomePage';
 import type { ReactNode } from "react";
 import Register from "../features/auth/pages/RegisterPage";
-import BankPage from "../features/bank/pages/bankPage";
+import BankPage from "../features/bank/pages/BankPage";
+import CategoriaPage from "../features/categoria/pages/CategoriaPage";
 
 interface ProtectedRouteProps{
     children : ReactNode;
@@ -21,6 +22,7 @@ function AppRoutes() {
             <Route path="/register" element={<Register />} />
             <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
             <Route path="/bank" element={<ProtectedRoute><BankPage /></ProtectedRoute>} />
+            <Route path="/categoria" element={<ProtectedRoute><CategoriaPage /></ProtectedRoute>} />
         </Routes>
     );
 };

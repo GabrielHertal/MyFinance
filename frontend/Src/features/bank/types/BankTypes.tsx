@@ -14,7 +14,18 @@ export interface BankAccountResponse{
     usuarioId: string,
     pix: string,
     tipo: TipoConta,
-    ativo: boolean
+    ativo: boolean,
+    saldoatual?: number | null
+}
+
+export interface BankAccountUpdateRequest{
+    id: string,
+    Nome: string,
+    saldo: number,
+    usuarioId: string,
+    Pix: string,
+    tipo: TipoConta,
+    ativo: boolean,
 }
 
 export const TipoConta = {

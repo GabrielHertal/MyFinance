@@ -1,8 +1,12 @@
-﻿namespace MyFinance.Application.DTOs
+﻿using MyFinance.Domain.Enums;
+
+namespace MyFinance.Application.DTOs
 {
     public sealed record CategoriaDto(Guid Id
                                      ,string nome
                                      ,string descricao
                                      ,Guid UsuarioId
-                                     ,bool Ativo);
+                                     ,TipoCategoria tipo
+                                     ,bool Ativo
+                                     ,int QuantidadeTransacoes = 0);
 }

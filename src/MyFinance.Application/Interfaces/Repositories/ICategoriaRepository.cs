@@ -1,4 +1,5 @@
-﻿using MyFinance.Domain.Entities;
+﻿using MyFinance.Application.DTOs;
+using MyFinance.Domain.Entities;
 
 namespace MyFinance.Application.Interfaces.Repositories
 {
@@ -7,7 +8,7 @@ namespace MyFinance.Application.Interfaces.Repositories
         Task CreateCategoriaAsync(Categoria categoria);
         Task<IEnumerable<Categoria>> GetAllCategoriasAsync();
         Task<Categoria> GetCategoriaByIdAsync(Guid id);
-        Task<IEnumerable<Categoria?>> GetCategoriasByUserAsync(Guid id);
+        Task<IReadOnlyList<CategoriaDto?>> GetCategoriasByUserAsync(Guid id, CancellationToken cancellationToken);
         Task UpdateCategoriaAsync(Categoria categoria);
         Task DeleteCategoriaAsync(Guid id);
         Task ActivateCategoriaAsync(Guid id);

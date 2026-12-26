@@ -39,21 +39,6 @@ namespace MyFinance.Application.Services
                                           request.DataTransacao,
                                           request.DataPagamento,
                                           request.Status);
-
-            switch (request.Tipo)
-            {
-                case TipoTransacao.Deposito:
-                    conta.Deposito(request.Valor);
-                    break;
-                case TipoTransacao.Saque:
-                    conta.Saque(request.Valor);
-                    break;
-                case TipoTransacao.Investimento:
-                    conta.Investir(request.Valor);
-                    break;
-                default:
-                    return Error.Validation("O tipo de transação informado não possui suporte.");
-            }
             await _transacaoRepository.CreateAsync(transacao);
             await _contaRepository.UpdateAsync(conta);
             await _unitofWork.SaveChangesAsync(cancellationToken);

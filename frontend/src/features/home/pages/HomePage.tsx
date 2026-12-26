@@ -9,6 +9,7 @@ import { _homeservice } from "../services/HomeService";
 import { clearAuthSession } from "../../token/service/TokenFunctions";
 import BankPage from "../../bank/pages/BankPage";
 import { _tokenService } from "../../token/service/TokenService";
+import CategoriaPage from "../../categoria/pages/CategoriaPage";
 
 export default function Home () {
     const navigate = useNavigate();
@@ -31,9 +32,8 @@ export default function Home () {
             navigate("/auth");
         }
     }
-    useEffect(() => {
-        const FetchUserName = async () => {
-            try
+    async function FetchUserName() {
+        try
             {
                 const token = localStorage.getItem('AuthToken');
                 const userId = localStorage.getItem('UserId');
@@ -51,9 +51,10 @@ export default function Home () {
                 console.error("Erro ao validar Token:", error);
                 navigate('/auth');
             }
-        };
+    }
+    useEffect(() => {
         FetchUserName();
-    }, [navigate]);
+    }, [navigate, FetchUserName]);
     const HandleNavigation = (path: string) => {
         switch (path) {
             case "/":
@@ -64,6 +65,9 @@ export default function Home () {
                 break;
             case "/bank":
                 setContent(<BankPage />);
+                break;
+            case "/categoria":
+                setContent(<CategoriaPage />);
                 break;
         }
     };
@@ -86,14 +90,49 @@ export default function Home () {
                                     <i className="fs-4 bi-table"></i> <span className="ms-1 d-none d-sm-inline">Contas Bancárias</span>
                                 </a>
                             </li>
+                            <li>
+                                <a href="#" className="nav-link px-0 align-middle" onClick={() => HandleNavigation("/categoria")}>
+                                    <i className="fs-4 bi-table"></i> <span className="ms-1 d-none d-sm-inline">Categorias</span>
+                                </a>
+                            </li>
                         </ul>
                         <hr />
                         <div className="dropdown pb-4">
-                            <a href="#" className="d-flex align-items-center text-white text-decoration-none dropdown-toggle" id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
-                                <span className="d-none d-sm-inline mx-1">{UserName}</span>
+                            <a
+                                href="#"
+                                className="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+                                id="dropdownUser1"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                            >
+                                <i className="bi bi-person-circle fs-4"></i>
+
+                                <span className="d-none d-sm-inline mx-2">
+                                    {UserName}
+                                </span>
                             </a>
-                            <ul className="dropdown-menu dropdown-menu-dark text-small shadow">
-                                <li><button type="button" className="dropdown-item" onClick={HandleLogout}>Sair</button></li>
+
+                            <ul className="dropdown-menu dropdown-menu-dark shadow">
+                                <li className="d-sm-none">
+                                    <span className="dropdown-item-text fw-bold">
+                                        {UserName}
+                                    </span>
+                                </li>
+
+                                <li className="d-sm-none">
+                                    <hr className="dropdown-divider" />
+                                </li>
+
+                                <li>
+                                    <button
+                                        type="button"
+                                        className="dropdown-item"
+                                        onClick={HandleLogout}
+                                    >
+                                        <i className="bi bi-box-arrow-right me-2"></i>
+                                        Sair
+                                    </button>
+                                </li>
                             </ul>
                         </div>
                     </div>

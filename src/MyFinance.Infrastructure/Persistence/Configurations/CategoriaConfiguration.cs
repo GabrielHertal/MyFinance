@@ -22,11 +22,16 @@ namespace MyFinance.Infrastructure.Persistence.Configurations
                 .IsRequired()
                 .HasDefaultValue(true);
             builder.Property(c => c.DataCriacao)
-                .HasColumnType("timestamp")
+                .HasColumnType("timestamptz")
                 .HasDefaultValueSql("CURRENT_TIMESTAMP");
             builder.Property(c => c.Descricao)
                 .HasColumnType("varchar(300)")
                 .HasMaxLength(300);
+            builder.Property(c => c.TipoCategoria)
+                .HasColumnType("int")
+                .HasComment("Tipo Categoria: 1 = Despesas, 2 = Receitas = 2")
+                .HasConversion<int>()
+                .IsRequired();
             //Foregn Key
             builder.Property(c => c.UsuarioId)
                 .HasColumnType("uuid")

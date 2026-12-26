@@ -1,4 +1,4 @@
-import type { BankAccountRequest, BankAccountResponse } from "../types/BankTypes";
+import type { BankAccountRequest, BankAccountResponse, BankAccountUpdateRequest } from "../types/BankTypes";
 import { BaseService } from "../../../api/BaseService";
 
 class BankService extends BaseService{
@@ -45,6 +45,17 @@ class BankService extends BaseService{
                 "/conta/activate",
                 undefined,
                 { contaId});
+        }
+        catch(error){
+            console.error(error)
+            throw error
+        }
+    }
+    async UpdateConta(request:BankAccountUpdateRequest){
+        try{
+            await this.put<null[]>(
+                "/conta/update",
+                request);
         }
         catch(error){
             console.error(error)

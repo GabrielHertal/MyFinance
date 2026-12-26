@@ -28,7 +28,7 @@ namespace MyFinance.Application.Services
             catch
             {
                 return Result<Guid>.Failure(Error.Unexpected());
-                throw;
+                
             }
         }
         public async Task<Result<IReadOnlyList<CartaoDto>>> GetAllCartoesAsync(CancellationToken cancellationToken = default)
@@ -42,7 +42,7 @@ namespace MyFinance.Application.Services
             catch
             {
                 return Result<IReadOnlyList<CartaoDto>>.Failure(Error.Unexpected());
-                throw;
+                
             }
         }
         public async Task<Result<IReadOnlyList<CartaoDto>>> GetCartaoByIdAsync(Guid cartaoId, CancellationToken cancellationToken = default)
@@ -57,7 +57,7 @@ namespace MyFinance.Application.Services
             catch
             {
                 return Result<IReadOnlyList<CartaoDto>>.Failure(Error.Unexpected());
-                throw;
+                
             }
         }
         public async Task<Result<IReadOnlyList<CartaoDto>>> GetCartoesByUserAsync(Guid usuarioId, CancellationToken cancellationToken = default)
@@ -71,7 +71,7 @@ namespace MyFinance.Application.Services
             catch
             {
                 return Result<IReadOnlyList<CartaoDto>>.Failure(Error.Unexpected());
-                throw;
+                
             }
         }
         public async Task<Result> UpdateCartaoAsync(CartaoDto request, CancellationToken cancellationToken = default)
@@ -88,7 +88,7 @@ namespace MyFinance.Application.Services
             catch
             {
                 return Result.Failure(Error.Unexpected());
-                throw;
+                
             }
         }
         public async Task<Result> DeleteCartaoAsync(Guid cartaoId, CancellationToken cancellationToken = default)
@@ -104,7 +104,7 @@ namespace MyFinance.Application.Services
             catch
             {
                 return Result.Failure(Error.Unexpected());
-                throw;
+                
             }
         }
         public async Task<Result> ActivateCartaoAsync(Guid cartaoId, CancellationToken cancellationToken = default)
@@ -120,7 +120,7 @@ namespace MyFinance.Application.Services
             catch
             {
                 return Result.Failure(Error.Unexpected());
-                throw;
+                
             }
         }
     }

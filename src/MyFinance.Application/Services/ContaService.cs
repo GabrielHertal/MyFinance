@@ -32,7 +32,6 @@ namespace MyFinance.Application.Services
             catch
             {
                 return Result<Guid>.Failure(Error.Unexpected());
-                throw;
             }
         }
         public async Task<Result<IReadOnlyList<ContaDto>>> GetContaByIdAsync(Guid contaId, CancellationToken cancellationToken = default)
@@ -47,25 +46,18 @@ namespace MyFinance.Application.Services
             catch
             {
                 return Result<IReadOnlyList<ContaDto>>.Failure(Error.Unexpected());
-                throw;
             }
         }
         public async Task<Result<IReadOnlyList<ContaDto>>> GetContasByUserAsync(Guid usuarioId, CancellationToken cancellationToken = default)
         {
             try
             {
-                var contas = await _contarepository.GetContasByUserAsync(usuarioId);
-                if(contas is null)
-                {
-                    return Result<IReadOnlyList<ContaDto>>.Failure(Error.NotFound("Nenhuma conta encontrada!"));
-                }
-                var contasDto = contas.Select(c => new ContaDto(c.Id, c.Nome, c.Saldo, c.UsuarioId, c.Tipo, c.Pix!, c.Ativo)).ToList();
-                return Result<IReadOnlyList<ContaDto>>.Success(contasDto);
+                var contas = await _contarepository.GetContasByUserAsync(usuarioId,cancellationToken);
+                return Result<IReadOnlyList<ContaDto>>.Success(contas);
             }
             catch
             {
                 return Result<IReadOnlyList<ContaDto>>.Failure(Error.Unexpected());
-                throw;
             }
         }
         public async Task<Result> ActivateContaAsync(Guid contaId, CancellationToken cancellationToken = default)
@@ -81,7 +73,6 @@ namespace MyFinance.Application.Services
             catch
             {
                 return Result.Failure(Error.Unexpected());
-                throw;
             }
         }
         public async Task<Result> UpdateContaAsync(ContaDto request, CancellationToken cancellationToken = default)
@@ -91,16 +82,17 @@ namespace MyFinance.Application.Services
             {
                 var conta = await _contarepository.GetContaByIdAsync(request.Id);
                 if (conta is null) return Result.Failure(Error.NotFound("Conta não encontrada"));
-                conta.AtualizarNome(request.Nome);
+                conta.AtualizarNome(request.nome);
                 conta.AlteraTipoConta(request.Tipo);
+                conta.AtualizarPIX(request.pix);
+                conta.AtualizarSaldoInicial(request.Saldo);
                 await _contarepository.UpdateContaAsync(conta);
                 await _unitofwork.SaveChangesAsync(cancellationToken);
                 return Result.Success();
             }
-            catch
+            catch(Exception ex)
             {
-                return Result.Failure(Error.Unexpected());
-                throw;
+                return Result.Failure(Error.Validation(ex.Message));
             }
         }
         public async Task<Result> DeleteContaAsync(Guid contaId, CancellationToken cancellationToken = default)
@@ -113,9 +105,9 @@ namespace MyFinance.Application.Services
                 await _unitofwork.SaveChangesAsync(cancellationToken);
                 return Result.Success();
             }
-            catch
+            catch(Exception ex)
             {
-                return Result.Failure(Error.Unexpected());
+                return Result.Failure(Error.Unexpected(ex.Message));
                 throw;
             }
         }

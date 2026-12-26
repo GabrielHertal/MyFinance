@@ -21,22 +21,6 @@ namespace MyFinance.Domain.Entities
             Ativo = false;
             AtualizarDataAtualizacao();
         }
-        public void Deposito(decimal value)
-        {
-            if (value <= 0)
-                throw new ArgumentException("O valor do deposito deve ser positivo!", nameof(value));
-            Saldo += value;
-            AtualizarDataAtualizacao();
-        }
-        public void Saque(decimal value)
-        {
-            if (value <= 0)
-                throw new ArgumentException("O valor do saque deve ser positivo!", nameof(value));
-            if (value > Saldo)
-                throw new InvalidOperationException("Saldo insuficiente para realizar o saque!");
-            Saldo -= value;
-            AtualizarDataAtualizacao();
-        }
         public void AtualizarNome(string nome)
         {
             if (string.IsNullOrWhiteSpace(nome))
@@ -44,20 +28,21 @@ namespace MyFinance.Domain.Entities
             Nome = nome;
             AtualizarDataAtualizacao();
         }
-        public void Investir(decimal value)
+        public void AtualizarSaldoInicial(decimal value)
         {
-            if (value <= 0)
-                throw new ArgumentException("O valor do investimento deve ser positivo!", nameof(value));
-            if (value > Saldo)
-                throw new InvalidOperationException("Saldo insuficiente para realizar o investimento!");
-            Saldo -= value;
+            Saldo = value;
             AtualizarDataAtualizacao();
         }
         public void AlteraTipoConta(TipoConta tipoConta)
         {
-            if(tipoConta == Tipo)
-                throw new ArgumentException("O tipo da conta já é o mesmo!", nameof(tipoConta));
+            if (tipoConta == Tipo)
+                return;
             Tipo = tipoConta;
+            AtualizarDataAtualizacao();
+        }
+        public void AtualizarPIX(string pix)
+        {
+            Pix = pix;
             AtualizarDataAtualizacao();
         }
         public Conta(Guid usuarioId, string nome, decimal saldo, TipoConta tipoConta, string pix)

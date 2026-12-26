@@ -18,7 +18,7 @@ namespace MyFinance.Application.Services
         public async Task<Result<Guid>> CreateCategoriaAsync(CriarCategoriaRequest request, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(request);
-            var categoria = new Categoria(request.nome, request.descricao, request.UsuarioId);
+            var categoria = new Categoria(request.nome, request.descricao, request.UsuarioId, request.tipo);
             try
             {
                 await _categoriaRepository.CreateCategoriaAsync(categoria);
@@ -28,7 +28,7 @@ namespace MyFinance.Application.Services
             catch
             {
                 return Result<Guid>.Failure(Error.Unexpected());
-                throw;
+                
             }
         }
         public async Task<Result<IReadOnlyList<CategoriaDto>>> GetAllCategoriasAsync(Guid usuarioId, CancellationToken cancellationToken = default)
@@ -36,13 +36,13 @@ namespace MyFinance.Application.Services
             try
             {
                 var categorias = await _categoriaRepository.GetAllCategoriasAsync();
-                var categoriasDto = categorias.Select(c => new CategoriaDto(c.Id, c.Nome, c.Descricao, c.UsuarioId, c.Ativo)).ToList();
+                var categoriasDto = categorias.Select(c => new CategoriaDto(c.Id, c.Nome, c.Descricao, c.UsuarioId, c.TipoCategoria, c.Ativo)).ToList();
                 return Result<IReadOnlyList<CategoriaDto>>.Success(categoriasDto);
             }
             catch
             {
                 return Result<IReadOnlyList<CategoriaDto>>.Failure(Error.Unexpected());
-                throw;
+                
             }
         }
         public async Task<Result<CategoriaDto>> GetCategoriaByIdAsync(Guid categoriaId, CancellationToken cancellationToken = default)
@@ -51,27 +51,26 @@ namespace MyFinance.Application.Services
             {
                 var categoria = await _categoriaRepository.GetCategoriaByIdAsync(categoriaId);
                 if (categoria == null) return Result<CategoriaDto>.Failure(Error.NotFound("Categoria não encontrada"));
-                var categoriaDto = new CategoriaDto(categoria.Id, categoria.Nome, categoria.Descricao, categoria.UsuarioId, categoria.Ativo);
+                var categoriaDto = new CategoriaDto(categoria.Id, categoria.Nome, categoria.Descricao, categoria.UsuarioId, categoria.TipoCategoria, categoria.Ativo);
                 return Result<CategoriaDto>.Success(categoriaDto);
             }
             catch
             {
                 return Result<CategoriaDto>.Failure(Error.Unexpected());
-                throw;
+                
             }
         }
         public async Task<Result<IReadOnlyList<CategoriaDto>>> GetCategoriasByUserAsync(Guid usuarioId, CancellationToken cancellationToken = default)
         {
             try
             {
-                var categorias = await _categoriaRepository.GetCategoriasByUserAsync(usuarioId);
-                var categoriasDto = categorias.Select(c => new CategoriaDto(c!.Id, c.Nome, c.Descricao, c.UsuarioId, c.Ativo)).ToList();
-                return Result<IReadOnlyList<CategoriaDto>>.Success(categoriasDto);
+                var categorias = await _categoriaRepository.GetCategoriasByUserAsync(usuarioId, cancellationToken);
+                return Result<IReadOnlyList<CategoriaDto>>.Success(categorias!);
             }
             catch
             {
                 return Result<IReadOnlyList<CategoriaDto>>.Failure(Error.Unexpected());
-                throw;
+                
             }
         }
         public async Task<Result> UpdateCategoriaAsync(CategoriaDto request, CancellationToken cancellationToken = default)
@@ -79,7 +78,7 @@ namespace MyFinance.Application.Services
             ArgumentNullException.ThrowIfNull(request);
             var categoria = await _categoriaRepository.GetCategoriaByIdAsync(request.Id);
             if (categoria == null) return Result.Failure(Error.NotFound("Categoria não encontrada"));
-            categoria.Atualizar(request.nome, request.descricao);
+            categoria.Atualizar(request.nome, request.descricao,request.tipo);
             categoria.Ativo = request.Ativo;
             if (request.Ativo)
             {
@@ -97,7 +96,7 @@ namespace MyFinance.Application.Services
             catch
             {
                 return Result.Failure(Error.Unexpected());
-                throw;
+                
             }
         }
         public async Task<Result> DeleteCategoriaAsync(Guid categoriaId, CancellationToken cancellationToken = default)
@@ -113,7 +112,7 @@ namespace MyFinance.Application.Services
             catch
             {
                 return Result.Failure(Error.Unexpected());
-                throw;
+                
             }
         }
         public async Task<Result> ActivateCategoriaAsync(Guid categoriaId, CancellationToken cancellationToken = default)
@@ -129,7 +128,7 @@ namespace MyFinance.Application.Services
             catch
             {
                 return Result.Failure(Error.Unexpected());
-                throw;
+                
             }
         }
     }

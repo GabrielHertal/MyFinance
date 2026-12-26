@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace MyFinance.Domain.Enums
+﻿namespace MyFinance.Domain.Enums
 {
     public enum TipoTransacao : int
     {

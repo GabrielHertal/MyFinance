@@ -11,20 +11,17 @@ function Register() {
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
-
     const navigate = useNavigate();
 
     async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
         setError(null);
         setLoading(true);
-        
         const request: RegisterRequest = {
             Nome: name,
             Email: email,
             Password: password
         };
-
         try {
             const { token} = await _authService.registerUser(request);
             if (!token) {

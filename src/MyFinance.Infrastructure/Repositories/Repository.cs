@@ -20,7 +20,7 @@ namespace MyFinance.Infrastructure.Repositories
             }
             catch
             {
-                throw;
+                
             }
         }
         public Task RemoveAsync(T entity)

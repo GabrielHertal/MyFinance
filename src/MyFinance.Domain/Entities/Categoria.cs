@@ -1,4 +1,5 @@
 ﻿using MyFinance.Domain.Common;
+using MyFinance.Domain.Enums;
 
 namespace MyFinance.Domain.Entities
 {
@@ -8,7 +9,8 @@ namespace MyFinance.Domain.Entities
         public string Descricao { get; set; } = string.Empty;
         public Guid UsuarioId { get; private set; }
         public bool Ativo { get; set; } = true;
-        public Categoria(string nome, string descricao, Guid usuarioId)
+        public TipoCategoria TipoCategoria { get; set; }
+        public Categoria(string nome, string descricao, Guid usuarioId, TipoCategoria tipo)
         {
             if (string.IsNullOrWhiteSpace(nome))
                 throw new ArgumentException("O nome da categoria não pode ser vazio!", nameof(nome));
@@ -17,6 +19,7 @@ namespace MyFinance.Domain.Entities
             Nome = nome;
             Descricao = descricao;
             UsuarioId = usuarioId;
+            TipoCategoria = tipo;
         }
         public void Ativar()
         {
@@ -28,12 +31,13 @@ namespace MyFinance.Domain.Entities
             Ativo = false;
             AtualizarDataAtualizacao();
         }
-        public void Atualizar(string nome, string descricao)
+        public void Atualizar(string nome, string descricao, TipoCategoria tipo)
         {
             if (string.IsNullOrWhiteSpace(nome))
                 throw new ArgumentException("O nome da categoria não pode ser vazio!", nameof(nome));
             Nome = nome;
             Descricao = descricao;
+            TipoCategoria = tipo;
             AtualizarDataAtualizacao();
         }   
         protected Categoria()

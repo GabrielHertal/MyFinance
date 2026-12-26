@@ -180,18 +180,20 @@ public sealed class AuthController : ControllerBase
     }
     private async Task<TokenDto> CreateAndStoreTokensAsync(ApplicationUser user)
     {
-        try
-        {
-            var roles = await _userManager.GetRolesAsync(user);
-            var token = _tokenService.Generate(user.Id, user.Email!, roles);
-            await _userManager.SetAuthenticationTokenAsync(user, LoginProvider, RefreshTokenName, _tokenService.HashRefreshToken(token.RefreshToken));
-            await _userManager.SetAuthenticationTokenAsync(user, LoginProvider, RefreshTokenExpiryName, token.RefreshTokenExpiresAtUtc.ToString("O", CultureInfo.InvariantCulture));
-            return token;
-        }
-        catch
-        {
-            throw;
-        }
+        var roles = await _userManager.GetRolesAsync(user);
+        var token = _tokenService.Generate(user.Id, user.Email!, roles);
+        var result = await _userManager.SetAuthenticationTokenAsync(user,
+                                                       LoginProvider,
+                                                       RefreshTokenName,
+                                                       _tokenService.HashRefreshToken(token.RefreshToken));
+        if (!result.Succeeded)
+            throw new InvalidOperationException(
+                "Erro ao armazenar o refresh token.");
+        await _userManager.SetAuthenticationTokenAsync(user,
+                                                       LoginProvider,
+                                                       RefreshTokenExpiryName,
+                                                       token.RefreshTokenExpiresAtUtc.ToString("O", CultureInfo.InvariantCulture));        
+        return token;
     }
     private void SetRefreshTokenCookie(string refreshToken, DateTime refreshtokenexpiration)
     {

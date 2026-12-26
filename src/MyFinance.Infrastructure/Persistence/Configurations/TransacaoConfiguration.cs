@@ -35,10 +35,10 @@ namespace MyFinance.Infrastructure.Persistence.Configurations
                 .HasComment("Tipo Transação: 1 - Deposito, 2 - Receita, 3 - Investimento")
                 .IsRequired();
             builder.Property(t => t.DataTransacao)
-                .HasColumnType("timestamp")
+                .HasColumnType("timestamptz")
                 .IsRequired();
             builder.Property(t => t.DataPagamento)
-                .HasColumnType("timestamp");
+                .HasColumnType("timestamptz");
             builder.Property(t => t.Status)
                 .HasColumnType("int")
                 .HasComment("Status: 0 - Pendente, 1 - Pago, 2 - Cancelado, 3 - Estornado")

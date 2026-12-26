@@ -22,7 +22,7 @@ namespace MyFinance.Infrastructure.Persistence.Configurations
                 .HasColumnType("int")
                 .IsRequired();
             builder.Property(p => p.DataInicio)
-                .HasColumnType("timestamp")
+                .HasColumnType("timestamptz")
                 .IsRequired();
             builder.Property(p => p.Pago)
                 .IsRequired()

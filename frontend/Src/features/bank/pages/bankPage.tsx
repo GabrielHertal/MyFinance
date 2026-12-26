@@ -1,5 +1,5 @@
 import { useEffect, useState} from 'react';
-import { TipoContaDescricao, type BankAccountRequest, type BankAccountResponse,} from '../types/BankTypes';
+import { TipoContaDescricao, type BankAccountRequest, type BankAccountResponse, type BankAccountUpdateRequest,} from '../types/BankTypes';
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import "bootstrap-icons/font/bootstrap-icons.css";
@@ -9,6 +9,7 @@ import { _bankservice } from '../services/BankService';
 export default function BankPage() {
 	const [accounts, setAccounts] = useState<BankAccountResponse[]>([]);
 	const [isModalOpen, setIsModalOpen] = useState(false);
+	const [editingAccountId, setEditingAccountId] = useState<string | null>(null);
 	const [nomebanco, setBanco] = useState('');
 	const [tipo, setTipo] = useState(1);
 	const [saldo, setSaldo] = useState('0');
@@ -20,14 +21,15 @@ export default function BankPage() {
 	const contasFiltradas = accounts.filter(conta => 
 		mostrarInativas ? !conta.ativo : conta.ativo
 	);
-	const ResetForm = () => {
+	function ResetForm(){
 		setIsModalOpen(false);
+		setEditingAccountId(null);
 		setBanco('');
 		setTipo(1);
 		setSaldo('');
 		setPix('');
 	};
-	const FetchAccountAsync = async () =>{
+	async function FetchAccountAsync(){
 		try{
 			if(!userId || !token){
 				navigate('/auth');
@@ -41,34 +43,49 @@ export default function BankPage() {
 			throw error;
 		}
 	};
-	const HandleCreateAccount = async (event: React.FormEvent<HTMLFormElement>) => {
+	async function HandleSubmitAccount(event: React.FormEvent<HTMLFormElement>){
 		event.preventDefault();
-		if(userId == null || userId == undefined || userId == '')
-		{
+		if (!userId) {
 			throw Error("Código de usuário vazio!");
 		}
 		try {
-			const request: BankAccountRequest = {
-				nome: nomebanco,
-				saldoInicial: Number(saldo || 0),
-				Tipo: Number(tipo),
-				ativo: true,
-				Pix : pix,
-				UsuarioId: userId ?? ''
-			};
-			await _bankservice.CreateConta(request);
+			if (editingAccountId) {
+				const requestUpdate: BankAccountUpdateRequest = {
+					id: editingAccountId,
+					Nome: nomebanco,
+					saldo: Number(saldo || 0),
+					tipo: tipo as BankAccountUpdateRequest["tipo"],
+					ativo: true,
+					Pix: pix,
+					usuarioId: userId
+				};
+				await _bankservice.UpdateConta(requestUpdate);
+			} else {
+				const requestCreate: BankAccountRequest = {
+					nome: nomebanco,
+					saldoInicial: Number(saldo || 0),
+					Tipo: tipo as BankAccountRequest["Tipo"],
+					ativo: true,
+					Pix: pix,
+					UsuarioId: userId
+				};
+				await _bankservice.CreateConta(requestCreate);
+			}
+		} catch (error) {
+			console.error(editingAccountId ? "Erro ao editar conta: " : "Erro ao cadastrar conta: ", error);
+		}
+		finally{
 			ResetForm();
 			await FetchAccountAsync();
-		} catch (error) {
-			console.error("Erro ao cadastrar conta: ", error);
 		}
 	};
-	const HandleEditAccount = async(conta: BankAccountResponse) => {
+	async function HandleEditAccount(conta: BankAccountResponse){
 		try{
+			setEditingAccountId(conta.id);
 			setBanco(conta.nome);
 			setTipo(Number(conta.tipo));
 			setSaldo(String(conta.saldo));
-			setPix(conta.pix)
+			setPix(conta.pix ?? '')
 			setIsModalOpen(true);
 		}
 		catch (error){
@@ -76,7 +93,7 @@ export default function BankPage() {
 			throw error
 		}
 	}
-	const HandleDeleteAccount = async (ContaId:string) => {
+	async function HandleDeleteAccount(ContaId:string){
 		try{
 			await _bankservice.DeleteConta(ContaId);
 			await FetchAccountAsync();
@@ -86,7 +103,7 @@ export default function BankPage() {
 			throw error
 		}
 	}
-	const HandleActivateAccount = async (ContaId:string) => {
+	async function HandleActivateAccount(ContaId:string){
 		try{
 			await _bankservice.ActivateConta(ContaId);
 			await FetchAccountAsync();
@@ -96,23 +113,23 @@ export default function BankPage() {
 			throw error
 		}
 	}
-	const formatCurrency = (value: number) =>
-		new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-
+	function formatCurrency(value: number): string {
+		return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+	}
 	useEffect(() =>{
 		FetchAccountAsync();
 	}, [navigate]);
 	return (
 		<main className="min-vh-100 py-4 bg-light">
 			<div className="container-xl">
-			<header className="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4 pb-3 border-bottom">
+			<header className="d-flex align-items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-bottom">
 				<div>
 					<h1 className="h2 mb-1 text-dark">Contas bancárias</h1>
 					<p className="text-secondary mb-0">
 						Gerencie suas contas e saldos
 					</p>
 				</div>
-				<div className="d-flex align-items-center gap-2">
+				<div className="d-flex align-items-center gap-2 ms-auto">
 					<button type="button"
 							className="btn btn-outline-secondary px-4 py-2 fw-semibold"
 							onClick={() => setMostrarInativas(prev => !prev)}
@@ -127,7 +144,7 @@ export default function BankPage() {
 					</button>
 					<button type="button"
 							className="btn btn-primary px-4 py-2 fw-semibold"
-							onClick={() => setIsModalOpen(true)}
+							onClick={() => { ResetForm(); setIsModalOpen(true); }}
 					>
 						<i className="bi bi-plus-lg me-2" aria-hidden="true" />
 						Cadastrar conta
@@ -139,10 +156,10 @@ export default function BankPage() {
 						<div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="document" onClick={(event) => event.stopPropagation()}>
 							<section className="modal-content shadow" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
 								<div className="modal-header">
-									<h2 className="modal-title fs-5 w-100 text-center" id="account-modal-title">Cadastrar conta</h2>
+									<h2 className="modal-title fs-5 w-100 text-center" id="account-modal-title">{editingAccountId ? 'Editar conta' : 'Cadastrar conta'}</h2>
 									<button type="button" className="btn-close" aria-label="Fechar modal" onClick={() => ResetForm()} />
 								</div>
-								<form onSubmit={HandleCreateAccount}>
+								<form onSubmit={HandleSubmitAccount}>
 									<div className="modal-body">
 										<div className="row g-3">
 											<div className="col-md-6">
@@ -159,7 +176,7 @@ export default function BankPage() {
 												</select>
 											</div>
 											<div className="col-md-6">
-												<label className="form-label">Saldo inicial (R$)</label>
+												<label className="form-label">{editingAccountId ? 'Saldo (R$)' : 'Saldo inicial (R$)'}</label>
 												<input className="form-control" type="number" step="0.01" value={saldo} onChange={(event) => setSaldo(event.target.value)} placeholder="0,00" />
 											</div>
 											<div className="col-md-6">
@@ -170,7 +187,7 @@ export default function BankPage() {
 									</div>
 									<div className="modal-footer">
 										<button type="button" className="btn btn-outline-danger me-auto" onClick={() => ResetForm() }>Cancelar</button>
-										<button type="submit" className="btn btn-primary">Adicionar conta</button>
+										<button type="submit" className="btn btn-primary">{editingAccountId ? 'Salvar alterações' : 'Adicionar conta'}</button>
 									</div>
 								</form>
 							</section>
@@ -236,9 +253,15 @@ export default function BankPage() {
 															<i className="bi bi-three-dots-vertical" aria-hidden="true" />
 														</button>
 														<ul className="dropdown-menu dropdown-menu-end">
-															{account.ativo  
-																&& <li><button className="dropdown-item" type="button" onClick={() => HandleEditAccount(account)}>Editar</button></li> 
-																&& <li><button className="dropdown-item text-danger" type="button" onClick={() => HandleDeleteAccount(account.id)}>Excluir</button></li>
+															{account.ativo &&
+																(<>
+																	<li>
+																		<button className="dropdown-item" type="button" onClick={() => HandleEditAccount(account)}>Editar</button>
+																	</li> 
+																	<li>
+																		<button className="dropdown-item text-danger" type="button" onClick={() => HandleDeleteAccount(account.id)}>Excluir</button>
+																	</li>
+																</>)
 															}
 															{!account.ativo 
 																&& <li><button className="dropdown-item text-success" type="button" onClick={() => HandleActivateAccount(account.id)}>Ativar</button></li>
@@ -248,8 +271,12 @@ export default function BankPage() {
 												</div>
 											</div>
 											<div className="border-top pt-3">
-												<span className="text-secondary small">Saldo inicial</span>
-												<p className="h4 mb-0 mt-1 fw-bold text-dark">{formatCurrency(account.saldo)}</p>
+											<span className="text-secondary small">
+												Saldo atual
+											</span>
+											<p className="h4 mb-0 mt-1 fw-bold text-dark">
+												{formatCurrency(account.saldoatual ?? account.saldo)}
+											</p>
 											</div>
 										</div>
 									</article>

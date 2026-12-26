@@ -224,7 +224,7 @@ namespace MyFinance.Infrastructure.Migrations
 
                     b.Property<DateTime>("DataCriacao")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp")
+                        .HasColumnType("timestamptz")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<string>("Descricao")
@@ -236,6 +236,10 @@ namespace MyFinance.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
+
+                    b.Property<int>("TipoCategoria")
+                        .HasColumnType("int")
+                        .HasComment("Tipo Categoria: 1 = Despesas, 2 = Receitas = 2");
 
                     b.Property<Guid>("UsuarioId")
                         .HasColumnType("uuid");
@@ -307,7 +311,7 @@ namespace MyFinance.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("DataInicio")
-                        .HasColumnType("timestamp");
+                        .HasColumnType("timestamptz");
 
                     b.Property<string>("Nome")
                         .IsRequired()
@@ -352,10 +356,10 @@ namespace MyFinance.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DataPagamento")
-                        .HasColumnType("timestamp");
+                        .HasColumnType("timestamptz");
 
                     b.Property<DateTime>("DataTransacao")
-                        .HasColumnType("timestamp");
+                        .HasColumnType("timestamptz");
 
                     b.Property<string>("Descricao")
                         .IsRequired()

@@ -10,16 +10,13 @@ export function Auth() {
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-
     const navigate = useNavigate();
 
-    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>){
         event.preventDefault();
         setLoading(true);
         setError(null);
-
         const request: LoginRequest = {Email: email, Password: password};
-
         try 
         {
             const { token, userId } = await _authService.login(request);

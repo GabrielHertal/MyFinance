@@ -22,7 +22,12 @@ namespace MyFinance.Api.Controllers
             var result = await _contaService.CreateContaAsync(request, cancellationToken);
             if (result.IsSuccess)
                 return Created(string.Empty, new { ContaId = result.Value });
-            return BadRequest(new { Erro = result.Errors.Select(x => new { x.Code, x.Message }) });
+            return BadRequest(new { 
+                Erro = result.Errors.Select(x => new {
+                    x.Code,
+                    x.Message 
+                }) 
+            });
         }
         [HttpGet("GetById")]
         public async Task<IActionResult> GetContaById([FromQuery] Guid ContaId, CancellationToken cancellationToken)
@@ -30,7 +35,12 @@ namespace MyFinance.Api.Controllers
             var result = await _contaService.GetContaByIdAsync(ContaId, cancellationToken);
             if (result.IsSuccess)
                 return Ok(result.Value);
-            return BadRequest(new { Erro = result.Errors.Select(x => new { x.Code, x.Message }) });
+            return BadRequest(new {
+                Erro = result.Errors.Select(x => new {
+                    x.Code,
+                    x.Message 
+                }) 
+            });
         }
         [HttpGet("GetByUser")]
         public async Task<IActionResult> GetContasByUser([FromQuery] Guid UserId, CancellationToken cancellationToken)
@@ -46,15 +56,25 @@ namespace MyFinance.Api.Controllers
             var result = await _contaService.ActivateContaAsync(ContaId, cancellationToken);
             if (result.IsSuccess)
                 return Ok(result.IsSuccess);
-            return BadRequest(new { Erro = result.Errors.Select(x => new { x.Code, x.Message }) });
+            return BadRequest(new { 
+                Erro = result.Errors.Select(x => new 
+                { x.Code,
+                  x.Message 
+                }) 
+            });
         }
         [HttpPut("Update")]
-        public async Task<IActionResult> UpdateConta([FromQuery] ContaDto request, CancellationToken cancellationToken)
+        public async Task<IActionResult> UpdateConta([FromBody] ContaDto request, CancellationToken cancellationToken)
         {
             var result = await _contaService.UpdateContaAsync(request, cancellationToken);
             if (result.IsSuccess)
                 return Ok(result.IsSuccess);
-            return BadRequest(new { Erro = result.Errors.Select(x => new { x.Code, x.Message }) });
+            return BadRequest(new {
+                Erro = result.Errors.Select(x => new {
+                    x.Code, 
+                    x.Message 
+                }) 
+            });
         }
         [HttpDelete("Delete")]
         public async Task<IActionResult> DeleteConta([FromQuery] Guid ContaId, CancellationToken cancellationToken)
@@ -62,7 +82,12 @@ namespace MyFinance.Api.Controllers
             var result = await _contaService.DeleteContaAsync(ContaId, cancellationToken);
             if (result.IsSuccess)
                 return Ok(result.IsSuccess);
-            return BadRequest(new { Erro = result.Errors.Select(x => new { x.Code, x.Message }) });
+            return BadRequest(new {
+                Erro = result.Errors.Select(x => new {
+                    x.Code, 
+                    x.Message 
+                }) 
+            });
         }
     }
 }
