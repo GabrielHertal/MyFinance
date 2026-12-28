@@ -10,4 +10,5 @@ public sealed record TransacaoDto(Guid Id
                                  ,TipoTransacao Tipo
                                  ,DateTime DataTransacao
                                  ,DateTime? DataPagamento
-                                 ,StatusTransacao Status);
+                                 ,StatusTransacao Status
+                                 ,int Total_Parcelas);

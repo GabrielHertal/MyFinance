@@ -8,7 +8,8 @@ namespace MyFinance.Application.DTOs
                                  ,Guid UsuarioId
                                  ,TipoConta Tipo
                                  ,string pix
-                                 ,bool Ativo)
+                                 ,bool Ativo
+                                 ,string observacao)
     {
         public decimal? SaldoAtual { get; init; }
     }

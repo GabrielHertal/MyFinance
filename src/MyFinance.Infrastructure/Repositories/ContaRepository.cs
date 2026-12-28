@@ -12,10 +12,6 @@ namespace MyFinance.Infrastructure.Repositories
         public ContaRepository(MyFinanceDbContext context) : base(context)
         {
         }
-        public async Task<IEnumerable<Conta>> GetAllContasAsync()
-        {
-            return await GetAllAsync();
-        }
         public async Task<Conta> GetContaByIdAsync(Guid id)
         {
             var conta = await GetByIdAsync(id);
@@ -57,13 +53,14 @@ namespace MyFinance.Infrastructure.Repositories
                 .Select(c => new ContaDto(
                     c.Id,
                     c.Nome,
-                    c.Saldo,
+                    c.Saldo_Inicial,
                     c.UsuarioId,
                     c.Tipo,
                     c.Pix!,
-                    c.Ativo)
+                    c.Ativo,
+                    c.Observacao!)
                 {
-                    SaldoAtual = c.Saldo + (
+                    SaldoAtual = c.Saldo_Inicial + (
                         _dbContext.Transacao
                             .Where(t =>
                                 t.ContaId == c.Id &&

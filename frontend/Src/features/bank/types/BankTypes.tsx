@@ -4,7 +4,8 @@ export interface BankAccountRequest{
     UsuarioId: string
     Pix: string
     Tipo: number
-    ativo: boolean
+    ativo: boolean,
+    observacao:string
 }
 
 export interface BankAccountResponse{
@@ -15,7 +16,8 @@ export interface BankAccountResponse{
     pix: string,
     tipo: TipoConta,
     ativo: boolean,
-    saldoatual?: number | null
+    saldoatual?: number | null,
+    observacao:string
 }
 
 export interface BankAccountUpdateRequest{
@@ -26,6 +28,7 @@ export interface BankAccountUpdateRequest{
     Pix: string,
     tipo: TipoConta,
     ativo: boolean,
+    observacao:string
 }
 
 export const TipoConta = {

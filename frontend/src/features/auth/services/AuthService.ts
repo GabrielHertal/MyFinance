@@ -15,15 +15,12 @@ class AuthService extends BaseService {
         const status = error.response?.status;
 
         if (status === 400 || status === 409) {
-          const message = error.response?.data.message;
-          throw new Error(message);
+          throw new Error("Não foi possível autenticar o usuário", { cause: error });
         }
       }
-
       throw error;
     }
   }
-
   async login(credentials: LoginRequest): Promise<LoginResponse> {
     try {
       const response = await this.post<LoginResponse, LoginRequest>(
@@ -32,10 +29,10 @@ class AuthService extends BaseService {
       );
       return response.data;
     } catch (error: unknown) {
-      console.error("Erro ao fazer login:", error);
+      console.error("Erro ao fazer login:", {Motivo: error} );
       throw error;
+
     }
   }
 }
-
 export const _authService = new AuthService();

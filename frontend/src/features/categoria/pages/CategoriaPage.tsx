@@ -39,7 +39,6 @@ export default function CategoriaPage() {
         return;
       }
       const categorias = await _categoriaservice.GetCategoriasByUser(userId);
-      console.table(categorias)
       setCategorias(categorias);
     }
     catch(error){
@@ -109,181 +108,188 @@ export default function CategoriaPage() {
     }
   };
   useEffect(() =>{
-    FetchAccountAsync();
-  },[navigate]);
+    async function carregar() {
+      try
+      {
+        if(!userId || !token){
+          navigate('/auth')
+          return;
+        }
+        const categorias = await _categoriaservice.GetCategoriasByUser(userId);
+        setCategorias(categorias);
+      }
+      catch(error){
+        console.error(error)
+        throw error;
+      }
+    }
+    void carregar();
+  },[navigate, userId,token]);
   return (
-    <main className="min-vh-100 bg-light text-dark py-4 py-lg-5">
+    <main className="min-vh-100 py-4 bg-light">
       <div className="container">
         <header className="mb-4 d-flex flex-column flex-sm-row gap-3 align-items-sm-center justify-content-sm-between">
           <div>
-            <h1 className="h2 fw-bold mb-0">Categorias</h1>
-            <p className="mb-1 small fw-medium text-secondary">Organização financeira</p>
+            <h1 className="h2 mb-1 text-dark">Categorias</h1>
+            <p className="text-secondary mb-0">Organização financeira</p>
           </div>
           <div className="d-flex gap-2">
-            <button type="button" onClick={() => {ResetForm(); setIsModalOpen(true); }} className="btn btn-primary text-nowrap">
+            <button type="button" onClick={() => { ResetForm(); setIsModalOpen(true); }} className="btn btn-primary text-nowrap">
               Nova categoria
             </button>
           </div>
         </header>
+
         <div className="mb-3 d-flex gap-2" role="group" aria-label="Filtrar categorias por status">
           <button type="button"
                   onClick={() => setStatusFiltro(true)}
                   className={`btn ${statusFiltro ? "btn-primary" : "btn-outline-secondary"}`}
                   aria-pressed={statusFiltro}
           >
-            Ativos ({categorias.filter((categoria) => categoria.ativo).length})
+            Ativas ({categorias.filter((categoria) => categoria.ativo).length})
           </button>
           <button type="button"
                   onClick={() => setStatusFiltro(false)}
                   className={`btn ${!statusFiltro ? "btn-primary" : "btn-outline-secondary"}`}
                   aria-pressed={!statusFiltro}
           >
-            Inativos ({categorias.filter((categoria) => !categoria.ativo).length})
+            Inativas ({categorias.filter((categoria) => !categoria.ativo).length})
           </button>
         </div>
-        {categoriasFiltradas.length === 0 ? (
-          <section className="rounded-3 border border-2 border-dashed bg-white px-4 py-5 text-center">
-            <div className="mx-auto mb-3 rounded-circle bg-light" style={{ width: 48, height: 48 }} />
-            <h2 className="h5 fw-semibold">Nenhuma categoria {statusFiltro ? "ativa" : "inativa"} encontrada</h2>
-            <p className="mb-0 small text-secondary">
-              {statusFiltro ? "Crie novas categorias." : "Não há categorias inativas."}
-            </p>
-          </section>
-        ) : (
-          <section className="row g-4">
-          {categoriasFiltradas.map((categoria) => {
-            const isReceita = categoria.tipo === 2;
-            const color = isReceita ? "success" : "danger";
-            return (
-              <div key={categoria.id} className="col-12 col-sm-6 col-lg-4 col-xl-3">
-                <article className="card category-card h-100 border-0 rounded-4 shadow-sm">
-                  <div className="card-body p-4">
-                    <div className="d-flex align-items-center justify-content-between mb-4">
-                      <div className={`d-flex align-items-center justify-content-center rounded-4 bg-${color} bg-opacity-10 text-${color}`} style={{ width: 52, height: 52 }}>
-                        <i className={`bi ${isReceita
-                                    ? "bi-graph-up-arrow"
-                                    : "bi-graph-down-arrow"} fs-3`}
-                        />
+
+        {isModalOpen && (
+          <div className="modal fade show d-block" tabIndex={-1} role="presentation" style={{ backgroundColor: "rgba(16, 24, 40, 0.55)" }}>
+            <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document" onClick={(event) => event.stopPropagation()}>
+              <section className="modal-content border-0 shadow" role="dialog" aria-modal="true" aria-labelledby="category-modal-title">
+                <div className="modal-header">
+                  <h2 id="category-modal-title" className="modal-title fs-5 w-100 text-center">
+                    {editingCategoriaId ? "Editar categoria" : "Nova categoria"}
+                  </h2>
+                  <button type="button" onClick={ResetForm} className="btn-close" aria-label="Fechar modal" />
+                </div>
+                <form onSubmit={HandleSubmitCategoria}>
+                  <div className="modal-body">
+                    <div className="row g-3">
+                      <div className="col-12">
+                        <label className="form-label" htmlFor="category-name">Nome</label>
+                        <input id="category-name" autoFocus value={nome} onChange={(event) => setNome(event.target.value)} placeholder="Ex.: Alimentação" className="form-control" />
                       </div>
-                      <div className="dropdown">
-                        <button type="button"
-                                className="btn btn-light rounded-circle border-0"
-                                data-bs-toggle="dropdown"
-                                aria-expanded="false"
-                                aria-label={`Opções de ${categoria.nome}`}
-                        > 
-                          <i className="bi bi-three-dots-vertical text-secondary" />
-                        </button>
-                        <ul className="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 p-2">
-                          {statusFiltro ? (
-                            <>
-                              <li>
-                                <button
-                                  type="button"
-                                  className="dropdown-item rounded-2 py-2"
-                                  onClick={() => HandleEditCategoria(categoria)}
-                                >
-                                  <i className="bi bi-pencil-square me-2 text-primary" />
-                                  Editar
-                                </button>
-                              </li>
-                              <li>
-                                <hr className="dropdown-divider" />
-                              </li>
-                              <li>
-                                <button type="button"
-                                        className="dropdown-item rounded-2 py-2 text-danger"
-                                        onClick={() => HandleDeleteCategoria(categoria.id)}
-                                >
-                                  <i className="bi bi-trash3 me-2" />
-                                  Excluir
-                                </button>
-                              </li>
-                            </>
-                          ) : (
-                            <li>
-                              <button type="button"
-                                      className="dropdown-item rounded-2 py-2 text-success"
-                                      onClick={() => HandleActivateCategoria(categoria.id)}
-                              >
-                                <i className="bi bi-check-circle me-2" />
-                                Ativar
-                              </button>
-                            </li>
-                          )}
-                        </ul>
+                      <div className="col-12">
+                        <label className="form-label" htmlFor="category-description">Descrição</label>
+                        <input id="category-description" value={descricao} onChange={(event) => setDescricao(event.target.value)} placeholder="Ex.: Gastos com alimentação" className="form-control" />
                       </div>
-                    </div>
-                    <div className="mb-4">
-                      <h2 className="h5 fw-bold text-dark mb-2 text-truncate">
-                        {categoria.nome}
-                      </h2>
-                      <p className="text-seconday small mb-0 text-truncate">
-                        {categoria.descricao || "Sem descrição"}
-                      </p>
-                    </div>
-                    <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 border-top pt-3">
-                      <span
-                        className={`badge rounded-pill px-3 py-2 bg-${color}-subtle text-${color}-emphasis fw-semibold d-inline-flex align-items-center gap-1`}
-                      >
-                        <i
-                          className={`bi ${
-                            isReceita ? "bi-arrow-up-right" : "bi-arrow-down-right"
-                          } lh-1`}
-                        />
-                        {isReceita ? "Receita" : "Despesa"}
-                      </span>
-                      <div className="d-flex align-items-center gap-2 text-secondary small">
-                      <i className="bi bi-arrow-left-right lh-1" />
-                      <span>
-                        {categoria.quantidadeTransacoes}{" "}
-                        {categoria.quantidadeTransacoes === 1
-                          ? "transação"
-                          : "transações"}
-                      </span>
-                    </div>
+                      <fieldset className="col-12">
+                        <legend className="form-label">Tipo</legend>
+                        <div className="row g-2">
+                          <div className="col-6">
+                            <button type="button" onClick={() => setTipo(1)} className={`btn w-100 ${tipo === 1 ? "btn-danger" : "btn-outline-secondary"}`}>Despesa</button>
+                          </div>
+                          <div className="col-6">
+                            <button type="button" onClick={() => setTipo(2)} className={`btn w-100 ${tipo === 2 ? "btn-success" : "btn-outline-secondary"}`}>Receita</button>
+                          </div>
+                        </div>
+                      </fieldset>
                     </div>
                   </div>
-                </article>
-              </div>
-            );
-          })}
-        </section>
-        )}
-      </div>
-      {isModalOpen && (
-        <div className="modal d-block" role="dialog" aria-modal="true" aria-labelledby="category-modal-title" tabIndex={-1} style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}>
-          <div className="modal-dialog modal-dialog-centered">
-            <form onSubmit={HandleSubmitCategoria} className="modal-content border-0 shadow">
-              <div className="modal-header">
-                <h2 id="category-modal-title" className="modal-title fs-5 fw-bold">{editingCategoriaId ? "Editar categoria" : "Nova categoria"}</h2>
-                <button type="button" onClick={ResetForm} className="btn-close" aria-label="Fechar" />
-              </div>
-              <div className="modal-body">
-                <label className="form-label fw-semibold" htmlFor="category-name">Nome</label>
-                <input id="category-name" autoFocus value={nome} onChange={(event) => setNome(event.target.value)} placeholder="Ex.: Alimentação" className="form-control" />
-                <label className="form-label fw-semibold" htmlFor="category-name">Descrição</label>
-                <input id="category-name" value={descricao} onChange={(event) => setDescricao(event.target.value)} placeholder="Ex.: Alimentação" className="form-control" />
-                <fieldset className="mt-4">
-                  <legend className="form-label fw-semibold">Tipo</legend>
-                  <div className="row g-2">
-                    <div className="col-6">
-                      <button type="button" onClick={() => setTipo(1)} className={`btn w-100 ${tipo === 1 ? "btn-danger" : "btn-outline-secondary"}`}>Despesa</button>
-                    </div>
-                    <div className="col-6">
-                      <button type="button" onClick={() => setTipo(2)} className={`btn w-100 ${tipo === 2 ? "btn-success" : "btn-outline-secondary"}`}>Receita</button>
-                    </div>
+                  <div className="modal-footer">
+                    <button type="button" onClick={ResetForm} className="btn btn-outline-danger me-auto">Cancelar</button>
+                    <button type="submit" className="btn btn-primary">{editingCategoriaId ? "Salvar alterações" : "Criar categoria"}</button>
                   </div>
-                </fieldset>
-              </div>
-              <div className="modal-footer">
-                <button type="button" onClick={ResetForm} className="btn btn-outline-danger me-auto">Cancelar</button>
-                <button type="submit" className="btn btn-primary">{editingCategoriaId ? "Salvar alterações" : "Criar categoria"}</button>
-              </div>
-            </form>
+                </form>
+              </section>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+
+        <section className="mt-4">
+          <div className="d-flex align-items-center justify-content-between mb-3">
+            <h2 className="h5 mb-0 text-dark">
+              {statusFiltro ? "Suas categorias" : "Categorias inativas"}
+            </h2>
+          </div>
+
+          {categoriasFiltradas.length === 0 ? (
+            <div className="card border border-2 border-dashed shadow-sm">
+              <div className="card-body py-5 px-3 text-center">
+                <div className="display-6 text-primary mb-2" aria-hidden="true">
+                  <i className="bi bi-tags" />
+                </div>
+                <p className="fw-semibold mb-1">
+                  Nenhuma categoria {statusFiltro ? "ativa" : "inativa"}
+                </p>
+                <p className="text-secondary small mb-0">
+                  {statusFiltro ? "Cadastre sua primeira categoria para começar." : "Você não possui categorias inativas."}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="row g-3">
+              {categoriasFiltradas.map((categoria) => {
+                const isReceita = categoria.tipo === 2;
+                const color = isReceita ? "success" : "danger";
+                return (
+                  <div key={categoria.id} className="col-12 col-md-6 col-xl-4">
+                    <article className="card h-100 border-0 shadow-sm">
+                      <div className="card-body p-4">
+                        <div className="d-flex align-items-start justify-content-between gap-3 mb-3">
+                          <div>
+                            <h3 className="h6 mb-1 text-dark">{categoria.nome}</h3>
+                            <span className="text-secondary small">{isReceita ? "Receita" : "Despesa"}</span>
+                          </div>
+                          <div className="d-flex align-items-center gap-2">
+                            <div className={`d-flex align-items-center justify-content-center rounded-3 bg-${color} bg-opacity-10 text-${color}`} style={{ width: 40, height: 40 }}>
+                              <i className={`bi ${isReceita ? "bi-graph-up-arrow" : "bi-graph-down-arrow"}`} />
+                            </div>
+                            <div className="dropdown">
+                              <button type="button"
+                                      className="btn btn-light btn-sm"
+                                      data-bs-toggle="dropdown"
+                                      aria-expanded="false"
+                                      aria-label={`Opções de ${categoria.nome}`}
+                              >
+                                <i className="bi bi-three-dots-vertical" />
+                              </button>
+                              <ul className="dropdown-menu dropdown-menu-end">
+                                {statusFiltro ? (
+                                  <>
+                                    <li>
+                                      <button type="button" className="dropdown-item" onClick={() => HandleEditCategoria(categoria)}>Editar</button>
+                                    </li>
+                                    <li>
+                                      <button type="button" className="dropdown-item text-danger" onClick={() => HandleDeleteCategoria(categoria.id)}>Excluir</button>
+                                    </li>
+                                  </>
+                                ) : (
+                                  <li>
+                                    <button type="button" className="dropdown-item text-success" onClick={() => HandleActivateCategoria(categoria.id)}>Ativar</button>
+                                  </li>
+                                )}
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                        <p className="text-secondary small text-truncate mb-3">
+                          {categoria.descricao || "Sem descrição"}
+                        </p>
+                        <div className="border-top pt-3 d-flex align-items-center justify-content-between gap-2">
+                          <span className={`badge rounded-pill px-3 py-2 bg-${color}-subtle text-${color}-emphasis`}>
+                            <i className={`bi ${isReceita ? "bi-arrow-up-right" : "bi-arrow-down-right"} me-1`} />
+                            {isReceita ? "Receita" : "Despesa"}
+                          </span>
+                          <span className="text-secondary small">
+                            {categoria.quantidadeTransacoes}{" "}
+                            {categoria.quantidadeTransacoes === 1 ? "transação" : "transações"}
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

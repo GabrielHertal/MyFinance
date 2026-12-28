@@ -78,10 +78,10 @@ namespace MyFinance.Infrastructure
             {
                 options.AddPolicy("Frontend", policy =>
                 {
-                    policy.WithOrigins("http://localhost:5173")
-                          .AllowAnyHeader()
+                    policy.AllowAnyHeader()
                           .AllowAnyMethod()
-                          .AllowCredentials();
+                          .AllowCredentials()
+                          .WithOrigins("http://localhost:5173", "http://localhost:4173", "https://21jz07sm-4173.brs.devtunnels.ms");
                 });
             });
             services.AddAuthorization();

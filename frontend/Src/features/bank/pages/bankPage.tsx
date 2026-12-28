@@ -14,6 +14,7 @@ export default function BankPage() {
 	const [tipo, setTipo] = useState(1);
 	const [saldo, setSaldo] = useState('0');
 	const [pix, setPix] = useState('');
+	const [observacao, setObservacao] = useState('');
 	const [mostrarInativas, setMostrarInativas] = useState(false);
 	const navigate = useNavigate();
 	const token = localStorage.getItem("AuthToken");
@@ -57,7 +58,8 @@ export default function BankPage() {
 					tipo: tipo as BankAccountUpdateRequest["tipo"],
 					ativo: true,
 					Pix: pix,
-					usuarioId: userId
+					usuarioId: userId,
+					observacao: observacao
 				};
 				await _bankservice.UpdateConta(requestUpdate);
 			} else {
@@ -67,7 +69,8 @@ export default function BankPage() {
 					Tipo: tipo as BankAccountRequest["Tipo"],
 					ativo: true,
 					Pix: pix,
-					UsuarioId: userId
+					UsuarioId: userId,
+					observacao: observacao
 				};
 				await _bankservice.CreateConta(requestCreate);
 			}
@@ -86,6 +89,7 @@ export default function BankPage() {
 			setTipo(Number(conta.tipo));
 			setSaldo(String(conta.saldo));
 			setPix(conta.pix ?? '')
+			setObservacao(conta.observacao?? '');
 			setIsModalOpen(true);
 		}
 		catch (error){
@@ -117,33 +121,42 @@ export default function BankPage() {
 		return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 	}
 	useEffect(() =>{
-		FetchAccountAsync();
-	}, [navigate]);
+		let ativo = true;
+		async function carregarContas() {
+		  try 
+		  {
+			if(!userId || !token){
+				navigate('/auth');
+				return;
+			}
+			const contas = await _bankservice.GetContasByUser(userId); 
+			if (ativo) {
+			  setAccounts(contas);
+			}
+		  } catch {
+			if (ativo) {
+			  navigate("/login");
+			}
+		  }
+		}
+		void carregarContas();
+		return () => {
+		  ativo = false;
+		};	
+	}, [navigate, token, userId]);
 	return (
 		<main className="min-vh-100 py-4 bg-light">
-			<div className="container-xl">
-			<header className="d-flex align-items-center justify-between flex-wrap gap-3 mb-4 pb-3 border-bottom">
+			<div className="container">
+			<header className="mb-4 d-flex flex-column flex-sm-row gap-3 align-items-sm-center justify-content-sm-between">
 				<div>
 					<h1 className="h2 mb-1 text-dark">Contas bancárias</h1>
 					<p className="text-secondary mb-0">
 						Gerencie suas contas e saldos
 					</p>
 				</div>
-				<div className="d-flex align-items-center gap-2 ms-auto">
+				<div className="d-flex gap-2">
 					<button type="button"
-							className="btn btn-outline-secondary px-4 py-2 fw-semibold"
-							onClick={() => setMostrarInativas(prev => !prev)}
-					>
-						<i
-							className={`bi ${
-								mostrarInativas ? 'bi-eye-slash' : 'bi-eye'
-							} me-2`}
-							aria-hidden="true"
-						/>
-						{mostrarInativas ? 'Ver ativas' : 'Ver inativas'}
-					</button>
-					<button type="button"
-							className="btn btn-primary px-4 py-2 fw-semibold"
+							className="btn btn-primary text-nowrap"
 							onClick={() => { ResetForm(); setIsModalOpen(true); }}
 					>
 						<i className="bi bi-plus-lg me-2" aria-hidden="true" />
@@ -151,8 +164,24 @@ export default function BankPage() {
 					</button>
 				</div>
 			</header>
+				<div className="mb-3 d-flex gap-2" role="group" aria-label="Filtrar contas por status">
+					<button type="button"
+						className={`btn ${!mostrarInativas ? "btn-primary" : "btn-outline-secondary"}`}
+						aria-pressed={!mostrarInativas}
+						onClick={() => setMostrarInativas(false)}
+					>
+						Ativas ({accounts.filter((conta) => conta.ativo).length})
+					</button>
+					<button type="button"
+						className={`btn ${mostrarInativas ? "btn-primary" : "btn-outline-secondary"}`}
+						aria-pressed={mostrarInativas}
+						onClick={() => setMostrarInativas(true)}
+					>
+						Inativas ({accounts.filter((conta) => !conta.ativo).length})
+					</button>
+				</div>
 				{isModalOpen && (
-					<div className="modal fade show d-block" tabIndex={-1} role="presentation" onClick={() => ResetForm()} style={{ backgroundColor: 'rgba(16, 24, 40, 0.55)' }}>
+					<div className="modal fade show d-block" tabIndex={-1} role="presentation" style={{ backgroundColor: 'rgba(16, 24, 40, 0.55)' }}>
 						<div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="document" onClick={(event) => event.stopPropagation()}>
 							<section className="modal-content shadow" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
 								<div className="modal-header">
@@ -183,6 +212,10 @@ export default function BankPage() {
 												<label className="form-label">Chave PIX</label>
 												<input className="form-control" type="string" value={pix} onChange={(event) => setPix(event.target.value)} placeholder="CPF,Telefone,E-mail.." />
 											</div>
+												<div className="col-12">
+												<label className="form-label">Observação</label>
+												<input className="form-control" value={observacao} onChange={(event) => setObservacao(event.target.value)} placeholder="Ex.: Observação da conta"/>
+											</div>
 										</div>
 									</div>
 									<div className="modal-footer">
@@ -199,13 +232,6 @@ export default function BankPage() {
 						<h2 className="h5 mb-0 text-dark">
 							{mostrarInativas ? 'Contas inativas' : 'Suas contas'}
 						</h2>
-						<span className="badge text-bg-light border text-secondary fw-normal">
-							{contasFiltradas.length}{' '}
-							{contasFiltradas.length === 1 ? 'Conta' : 'Contas'}{' '}
-							{mostrarInativas
-								? contasFiltradas.length === 1 ? 'inativa' : 'inativas'
-								: contasFiltradas.length === 1 ? 'cadastrada' : 'cadastradas'}
-						</span>
 					</div>
 					{contasFiltradas.length === 0 ? (
 						<div className="card border border-2 border-dashed shadow-sm">

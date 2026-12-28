@@ -7,5 +7,6 @@ namespace MyFinance.Application.DTOs
                                           ,Guid UsuarioId
                                           ,string pix
                                           ,TipoConta tipo
-                                          ,bool ativo);
+                                          ,bool ativo
+                                          ,string observacao);
 }

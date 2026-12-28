@@ -275,14 +275,19 @@ namespace MyFinance.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
 
+                    b.Property<string>("Observacao")
+                        .HasColumnType("varchar(500)")
+                        .HasComment("Descricao/observacao da conta");
+
                     b.Property<string>("Pix")
                         .HasColumnType("varchar(100)")
                         .HasComment("Chave Pix configurada na conta");
 
-                    b.Property<decimal>("Saldo")
+                    b.Property<decimal>("Saldo_Inicial")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("decimal(15,2)")
-                        .HasDefaultValue(0m);
+                        .HasDefaultValue(0m)
+                        .HasComment("Saldo Inicial da conta, utilizado para calcular saldo atual da conta");
 
                     b.Property<int>("Tipo")
                         .HasColumnType("int")
@@ -365,6 +370,12 @@ namespace MyFinance.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
+
+                    b.Property<bool>("Eliminado")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasComment("Define se a transacao foi eliminada ou não");
 
                     b.Property<int>("NumeroParcela")
                         .HasColumnType("int");

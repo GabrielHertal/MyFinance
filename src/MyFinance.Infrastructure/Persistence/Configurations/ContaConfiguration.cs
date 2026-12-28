@@ -18,8 +18,9 @@ namespace MyFinance.Infrastructure.Persistence.Configurations
                 .HasColumnType("varchar(100)")
                 .IsRequired()
                 .HasMaxLength(100);
-            builder.Property(c => c.Saldo)
+            builder.Property(c => c.Saldo_Inicial)
                 .IsRequired()
+                .HasComment("Saldo Inicial da conta, utilizado para calcular saldo atual da conta")
                 .HasColumnType("decimal(15,2)")
                 .HasDefaultValue(0.00);
             builder.Property(c => c.Tipo)
@@ -37,6 +38,9 @@ namespace MyFinance.Infrastructure.Persistence.Configurations
             builder.Property(c => c.Pix)
                 .HasColumnType("varchar(100)")
                 .HasComment("Chave Pix configurada na conta");
+            builder.Property(c => c.Observacao)
+                .HasColumnType("varchar(500)")
+                .HasComment("Descricao/observacao da conta");
             //Foregn Key
             builder.HasOne<ApplicationUser>()
                 .WithMany()

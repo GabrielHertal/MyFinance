@@ -16,6 +16,8 @@ export default function Home () {
     const [content, setContent] = useState<ReactNode>();
     const [UserName, setUserName] = useState<string | null>(null);
     const [Userid, setUserId] = useState<string | null>(null);
+    const token = localStorage.getItem('AuthToken');
+    const userId = localStorage.getItem('UserId');
 
     async function HandleLogout(){
         if(!confirm("Deseja realmente sair?")) return;
@@ -32,29 +34,31 @@ export default function Home () {
             navigate("/auth");
         }
     }
-    async function FetchUserName() {
-        try
+    useEffect(() => {
+        let ativo = true;
+        async function carregarNome() {
+            try {
+            if (!token || !userId)
             {
-                const token = localStorage.getItem('AuthToken');
-                const userId = localStorage.getItem('UserId');
-                if(!token || !userId)
-                {
-                    navigate('/auth');
-                    return;
-                }
-                const response = await _homeservice.GetUserName({userId: userId, token: token});
-                setUserName(response.data.nome);    
+                navigate('/auth');
+                return;
+            }
+            const nome = await _homeservice.GetUserName({ userId, token });
+            if (ativo) {
+                setUserName(nome.data.nome);
                 setUserId(userId);
             }
-            catch(error)
-            {
-                console.error("Erro ao validar Token:", error);
-                navigate('/auth');
+            } catch {
+            if (ativo) {
+                navigate("/login");
             }
-    }
-    useEffect(() => {
-        FetchUserName();
-    }, [navigate, FetchUserName]);
+            }
+        }
+        void carregarNome();
+        return () => {
+            ativo = false;
+        };
+    }, [navigate, token, userId]);
     const HandleNavigation = (path: string) => {
         switch (path) {
             case "/":
@@ -87,12 +91,12 @@ export default function Home () {
                             </li>
                             <li>
                                 <a href="#" className="nav-link px-0 align-middle" onClick={() => HandleNavigation("/bank")}>
-                                    <i className="fs-4 bi-table"></i> <span className="ms-1 d-none d-sm-inline">Contas Bancárias</span>
+                                    <i className="fs-4 bi bi-bank2"></i> <span className="ms-1 d-none d-sm-inline">Contas Bancárias</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="#" className="nav-link px-0 align-middle" onClick={() => HandleNavigation("/categoria")}>
-                                    <i className="fs-4 bi-table"></i> <span className="ms-1 d-none d-sm-inline">Categorias</span>
+                                    <i className="fs-4 bi bi-tag"></i> <span className="ms-1 d-none d-sm-inline">Categorias</span>
                                 </a>
                             </li>
                         </ul>

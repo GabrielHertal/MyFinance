@@ -34,7 +34,7 @@ namespace MyFinance.Domain.Entities
             {
                 throw new ArgumentNullException("O número final do cartão não pode ser vazio!");
             }
-            if(limite <= 0)
+            if(limite < 0)
             {
                 throw new ArgumentNullException("O limite do cartão não pode ser zero ou negativo!");
             }
@@ -62,7 +62,7 @@ namespace MyFinance.Domain.Entities
             {
                 throw new ArgumentNullException("O Id do usuário não pode ser vazio!");
             }
-            if(limite <= 0)
+            if(limite < 0)
             {
                 throw new ArgumentNullException("O limite do cartão não pode ser zero ou negativo!");
             }

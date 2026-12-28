@@ -22,30 +22,32 @@ namespace MyFinance.Application.Services
                                 , request.nome
                                 , request.saldoInicial
                                 , request.tipo
-                                , request.pix);
+                                , request.pix
+                                , request.observacao);
             try
             {
                 await _contarepository.CreateContaAsync(conta);
                 await _unitofwork.SaveChangesAsync(cancellationToken);
                 return conta.Id;
             }
-            catch
+            catch(Exception ex)
             {
-                return Result<Guid>.Failure(Error.Unexpected());
+                return Result<Guid>.Failure(Error.Unexpected(ex.Message));
             }
         }
-        public async Task<Result<IReadOnlyList<ContaDto>>> GetContaByIdAsync(Guid contaId, CancellationToken cancellationToken = default)
+        public async Task<Result<IReadOnlySet<ContaDto>>> GetContaByIdAsync(Guid contaId, CancellationToken cancellationToken = default)
         {
             try
             {
                 var conta = await _contarepository.GetContaByIdAsync(contaId);
-                if (conta == null) return Result<IReadOnlyList<ContaDto>>.Failure(Error.NotFound("Conta não encontrada"));
-                var contaDto = new ContaDto(conta.Id, conta.Nome, conta.Saldo, conta.UsuarioId, conta.Tipo, conta.Pix!, conta.Ativo);
-                return Result<IReadOnlyList<ContaDto>>.Success(new List<ContaDto> { contaDto });
+                if (conta == null) return Result<IReadOnlySet<ContaDto>>.Failure(Error.NotFound("Conta não encontrada"));
+                var contaDto = new ContaDto(conta.Id, conta.Nome, conta.Saldo_Inicial, conta.UsuarioId, conta.Tipo, conta.Pix!, conta.Ativo, conta.Observacao!);
+                IReadOnlySet<ContaDto> contas = new HashSet<ContaDto> { contaDto };
+                return Result<IReadOnlySet<ContaDto>>.Success(contas);
             }
-            catch
+            catch(Exception ex)
             {
-                return Result<IReadOnlyList<ContaDto>>.Failure(Error.Unexpected());
+                return Result<IReadOnlySet<ContaDto>>.Failure(Error.Unexpected(ex.Message));
             }
         }
         public async Task<Result<IReadOnlyList<ContaDto>>> GetContasByUserAsync(Guid usuarioId, CancellationToken cancellationToken = default)
@@ -55,9 +57,9 @@ namespace MyFinance.Application.Services
                 var contas = await _contarepository.GetContasByUserAsync(usuarioId,cancellationToken);
                 return Result<IReadOnlyList<ContaDto>>.Success(contas);
             }
-            catch
+            catch(Exception ex)
             {
-                return Result<IReadOnlyList<ContaDto>>.Failure(Error.Unexpected());
+                return Result<IReadOnlyList<ContaDto>>.Failure(Error.Unexpected(ex.Message));
             }
         }
         public async Task<Result> ActivateContaAsync(Guid contaId, CancellationToken cancellationToken = default)
@@ -70,9 +72,9 @@ namespace MyFinance.Application.Services
                 await _unitofwork.SaveChangesAsync(cancellationToken);
                 return Result.Success();
             }
-            catch
+            catch(Exception ex)
             {
-                return Result.Failure(Error.Unexpected());
+                return Result.Failure(Error.Unexpected(ex.Message));
             }
         }
         public async Task<Result> UpdateContaAsync(ContaDto request, CancellationToken cancellationToken = default)
@@ -86,6 +88,7 @@ namespace MyFinance.Application.Services
                 conta.AlteraTipoConta(request.Tipo);
                 conta.AtualizarPIX(request.pix);
                 conta.AtualizarSaldoInicial(request.Saldo);
+                conta.AtualizarDescricao(request.observacao);
                 await _contarepository.UpdateContaAsync(conta);
                 await _unitofwork.SaveChangesAsync(cancellationToken);
                 return Result.Success();
@@ -108,7 +111,6 @@ namespace MyFinance.Application.Services
             catch(Exception ex)
             {
                 return Result.Failure(Error.Unexpected(ex.Message));
-                throw;
             }
         }
     }

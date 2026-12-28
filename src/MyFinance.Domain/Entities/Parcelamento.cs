@@ -14,9 +14,9 @@ namespace MyFinance.Domain.Entities
         {
             if (string.IsNullOrWhiteSpace(nome))
                 throw new ArgumentException("O nome do parcelamento não pode ser vazio!", nameof(nome));
-            if (valor_total <= 0)
+            if (valor_total < 0)
                 throw new ArgumentException("O valor do parcelamento deve ser positivo!", nameof(valor_total));
-            if (quantidadeParcelas <= 0)
+            if (quantidadeParcelas < 0)
                 throw new ArgumentException("A quantidade de parcelas deve ser positiva!", nameof(quantidadeParcelas));
             if (dataInicio < DateTime.UtcNow.Date)
                 throw new ArgumentException("A data de início não pode ser no passado!", nameof(dataInicio));
@@ -30,9 +30,9 @@ namespace MyFinance.Domain.Entities
         {
             if (string.IsNullOrWhiteSpace(nome))
                 throw new ArgumentException("O nome do parcelamento não pode ser vazio!", nameof(nome));
-            if (valor_total <= 0)
+            if (valor_total < 0)
                 throw new ArgumentException("O valor do parcelamento deve ser positivo!", nameof(valor_total));
-            if (quantidadeParcelas <= 0)
+            if (quantidadeParcelas < 0)
                 throw new ArgumentException("A quantidade de parcelas deve ser positiva!", nameof(quantidadeParcelas));
             if (dataInicio < DateTime.UtcNow.Date)
                 throw new ArgumentException("A data de início não pode ser no passado!", nameof(dataInicio));

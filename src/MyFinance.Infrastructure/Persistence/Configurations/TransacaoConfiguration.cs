@@ -43,6 +43,11 @@ namespace MyFinance.Infrastructure.Persistence.Configurations
                 .HasColumnType("int")
                 .HasComment("Status: 0 - Pendente, 1 - Pago, 2 - Cancelado, 3 - Estornado")
                 .IsRequired();
+            builder.Property(t => t.Eliminado)
+                .HasColumnType("boolean")
+                .IsRequired()
+                .HasDefaultValue(false)
+                .HasComment("Define se a transacao foi eliminada ou não");
             //Foregn Keys
             builder.Property(t => t.UsuarioId)
                 .HasColumnType("uuid")
