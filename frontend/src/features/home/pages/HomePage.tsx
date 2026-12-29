@@ -10,6 +10,7 @@ import { clearAuthSession } from "../../token/service/TokenFunctions";
 import BankPage from "../../bank/pages/BankPage";
 import { _tokenService } from "../../token/service/TokenService";
 import CategoriaPage from "../../categoria/pages/CategoriaPage";
+import TransacaoPage from "../../transaction/pages/TransactionPage";
 
 export default function Home () {
     const navigate = useNavigate();
@@ -51,7 +52,7 @@ export default function Home () {
             }
             } catch {
             if (ativo) {
-                navigate("/login");
+                navigate("/auth");
             }
             }
         }
@@ -76,14 +77,15 @@ export default function Home () {
             case "/categoria":
                 setContent(<CategoriaPage />);
                 break;
+            case "/transaction":
+                setContent(<TransacaoPage />);
+                break;
         }
-
         const mobileMenu = document.getElementById("mobileMenu");
         if (mobileMenu) {
             bootstrap.Offcanvas.getOrCreateInstance(mobileMenu).hide();
         }
     };
-
     const navLinkClass = (path: string) =>
         `nav-link rounded-3 px-3 ${activePath === path ? "active text-white" : "text-white-50"}`;
     return (
@@ -119,6 +121,11 @@ export default function Home () {
                             </a>
                         </li>
                         <li className="nav-item">
+                            <a href="#" data-bs-dismiss="offcanvas" className={navLinkClass("/transaction")} onClick={(event) => { event.preventDefault(); HandleNavigation("/transaction"); }}>
+                                <i className="bi bi-currency-exchange fs-5"></i><span className="ms-2">Transações</span>
+                            </a>
+                        </li>
+                        <li className="nav-item">
                             <a href="#" data-bs-dismiss="offcanvas" className={navLinkClass("/bank")} onClick={(event) => { event.preventDefault(); HandleNavigation("/bank"); }}>
                                 <i className="bi bi-bank2 fs-5"></i><span className="ms-2">Contas Bancárias</span>
                             </a>
@@ -147,8 +154,13 @@ export default function Home () {
                         </a>
                         <ul className="nav nav-pills flex-column gap-2 mb-auto w-100 align-items-center align-items-sm-start" id="menu">
                             <li className="nav-item w-100">
-                                <a href="#" className={navLinkClass("/")} onClick={(event) => { event.preventDefault(); HandleNavigation("/home"); }}>
+                                <a href="#" className={navLinkClass("/home")} onClick={(event) => { event.preventDefault(); HandleNavigation("/home"); }}>
                                     <i className="fs-5 bi-house"></i> <span className="ms-2 d-none d-sm-inline">Visão Geral</span>
+                                </a>
+                            </li>
+                            <li className="w-100">
+                                <a href="#" className={navLinkClass("/transaction")} onClick={(event) => { event.preventDefault(); HandleNavigation("/transaction"); }}>
+                                    <i className="fs-5 bi bi-currency-exchange"></i> <span className="ms-2 d-none d-sm-inline">Transações</span>
                                 </a>
                             </li>
                             <li className="w-100">

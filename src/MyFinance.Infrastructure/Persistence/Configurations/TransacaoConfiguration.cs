@@ -60,6 +60,9 @@ namespace MyFinance.Infrastructure.Persistence.Configurations
                 .IsRequired();
             builder.Property(t => t.ParcelaId)
                 .HasColumnType("uuid");
+            builder.Property(t => t.TransferenciaID)
+                .HasColumnType("uuid");
+            //Config Foregn Keys
             builder.HasOne<ApplicationUser>()
                 .WithMany()
                 .HasForeignKey(t => t.UsuarioId)
@@ -76,6 +79,12 @@ namespace MyFinance.Infrastructure.Persistence.Configurations
                 .WithMany()
                 .HasForeignKey(t => t.ParcelaId)
                 .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<Transferencia>()
+                .WithMany()
+                .HasForeignKey(t => t.TransferenciaID)
+                .OnDelete(DeleteBehavior.Restrict);
+            //INDEX
+            builder.HasIndex(t => t.TransferenciaID);
         }
     }
 }

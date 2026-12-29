@@ -3,11 +3,12 @@ using MyFinance.Domain.Enums;
 
 namespace MyFinance.Domain.Entities
 {
-    public class Transacao : EntitidadeAuditavel
+    public class Transacao : EntidadeAuditavel
     {
         public Guid ContaId { get; private set; }
         public Guid CategoriaId { get; private set; }
         public Guid? ParcelaId { get; private set; }
+        public Guid? TransferenciaID { get; private set; }
         public int NumeroParcela { get; private set; } = 1;
         public int TotalParcelas { get; private set; } = 1;
         public Guid UsuarioId { get; private set; } = default!;
@@ -18,8 +19,17 @@ namespace MyFinance.Domain.Entities
         public DateTime? DataPagamento { get; private set; }
         public StatusTransacao Status { get; private set; } = StatusTransacao.Pendente;
         public bool Eliminado { get; private set; } = false;
-        public Transacao(Guid contaId, Guid categoriaId, Guid usuarioId, string descricao, decimal valor, TipoTransacao tipo, DateTime dataTransacao, DateTime? dataPagamento = null
-                            , StatusTransacao status = StatusTransacao.Pendente, bool eliminado = false)
+        public Transacao(Guid contaId,
+                        Guid categoriaId,
+                        Guid usuarioId,
+                        string descricao,
+                        decimal valor,
+                        TipoTransacao tipo,
+                        DateTime dataTransacao, 
+                        DateTime? dataPagamento = null,
+                        StatusTransacao status = StatusTransacao.Pendente,
+                        bool eliminado = false,
+                        Guid? transferenciaId = null)
         {
             if (contaId == Guid.Empty)
                 throw new ArgumentException("O Id da conta não pode ser vazio!", nameof(contaId));
@@ -39,6 +49,7 @@ namespace MyFinance.Domain.Entities
             DataPagamento = dataPagamento;
             Status = status;
             Eliminado = eliminado;
+            TransferenciaID = transferenciaId;
         }
         public void Pagar()
         {

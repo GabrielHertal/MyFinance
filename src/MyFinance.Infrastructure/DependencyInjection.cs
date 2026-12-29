@@ -92,6 +92,7 @@ namespace MyFinance.Infrastructure
             services.AddScoped<ICartaoRepository, CartaoRepository>();
             services.AddScoped<IParcelamentoRepository, ParcelamentoRepository>();
             services.AddScoped<ITransacaoRepository, TransacaoRepository>();
+            services.AddScoped<ITransferenciaRepository, TransferenciaRepository>();
             return services;
         }
     }

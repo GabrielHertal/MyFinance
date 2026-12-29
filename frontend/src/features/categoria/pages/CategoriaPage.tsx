@@ -140,7 +140,6 @@ export default function CategoriaPage() {
             </button>
           </div>
         </header>
-
         <div className="mb-3 d-flex gap-2" role="group" aria-label="Filtrar categorias por status">
           <button type="button"
                   onClick={() => setStatusFiltro(true)}
@@ -157,7 +156,6 @@ export default function CategoriaPage() {
             Inativas ({categorias.filter((categoria) => !categoria.ativo).length})
           </button>
         </div>
-
         {isModalOpen && (
           <div className="modal fade show d-block" tabIndex={-1} role="presentation" style={{ backgroundColor: "rgba(16, 24, 40, 0.55)" }}>
             <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document" onClick={(event) => event.stopPropagation()}>
@@ -201,7 +199,6 @@ export default function CategoriaPage() {
             </div>
           </div>
         )}
-
         <section className="mt-4">
           <div className="d-flex align-items-center justify-content-between mb-3">
             <h2 className="h5 mb-0 text-dark">

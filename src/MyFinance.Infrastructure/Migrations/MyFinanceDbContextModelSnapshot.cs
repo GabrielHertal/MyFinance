@@ -394,6 +394,9 @@ namespace MyFinance.Infrastructure.Migrations
                     b.Property<int>("TotalParcelas")
                         .HasColumnType("int");
 
+                    b.Property<Guid?>("TransferenciaID")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("UsuarioId")
                         .HasColumnType("uuid");
 
@@ -408,9 +411,61 @@ namespace MyFinance.Infrastructure.Migrations
 
                     b.HasIndex("ParcelaId");
 
+                    b.HasIndex("TransferenciaID");
+
                     b.HasIndex("UsuarioId");
 
                     b.ToTable("Transacoes", (string)null);
+                });
+
+            modelBuilder.Entity("MyFinance.Domain.Entities.Transferencia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CategoriaId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ContaDestinoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ContaOrigemId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DataAtualizacao")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DataCriacao")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DataTransferencia")
+                        .HasColumnType("timestamptz");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Valor")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.HasIndex("ContaDestinoId");
+
+                    b.HasIndex("ContaOrigemId");
+
+                    b.HasIndex("DataTransferencia");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("Transferencias", (string)null);
                 });
 
             modelBuilder.Entity("MyFinance.Infrastructure.Identity.ApplicationUser", b =>
@@ -590,6 +645,38 @@ namespace MyFinance.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ParcelaId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("MyFinance.Domain.Entities.Transferencia", null)
+                        .WithMany()
+                        .HasForeignKey("TransferenciaID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("MyFinance.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MyFinance.Domain.Entities.Transferencia", b =>
+                {
+                    b.HasOne("MyFinance.Domain.Entities.Categoria", null)
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MyFinance.Domain.Entities.Conta", null)
+                        .WithMany()
+                        .HasForeignKey("ContaDestinoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MyFinance.Domain.Entities.Conta", null)
+                        .WithMany()
+                        .HasForeignKey("ContaOrigemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("MyFinance.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()

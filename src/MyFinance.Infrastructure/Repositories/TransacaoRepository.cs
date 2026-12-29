@@ -33,7 +33,10 @@ namespace MyFinance.Infrastructure.Repositories
                                                                    transacao.DataTransacao,
                                                                    transacao.DataPagamento,
                                                                    transacao.Status,
-                                                                   transacao.TotalParcelas)).ToList();
+                                                                   transacao.TotalParcelas,
+                                                                   transacao.NumeroParcela,
+                                                                   transacao.TransferenciaID,
+                                                                   transacao.ParcelaId)).ToList();
         }
         public async Task DeleteTransacaoAsync(Guid id)
         {

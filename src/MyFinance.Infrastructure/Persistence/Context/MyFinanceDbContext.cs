@@ -17,6 +17,7 @@ namespace MyFinance.Infrastructure.Persistence.Context
         public DbSet<Transacao> Transacao => Set<Transacao>();  
         public DbSet<Categoria> Categoria => Set<Categoria>();
         public DbSet<Parcelamento> Parcelamento => Set<Parcelamento>();
+        public DbSet<Transferencia> Transferencia => Set<Transferencia>();
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);

@@ -3,7 +3,7 @@ using MyFinance.Domain.Enums;
 
 namespace MyFinance.Domain.Entities
 {
-    public class Conta : EntitidadeAuditavel
+    public class Conta : EntidadeAuditavel
     {
         public string Nome { get; private set; } = default!;
         public decimal Saldo_Inicial { get; private set; }

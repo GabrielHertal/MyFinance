@@ -3,7 +3,7 @@ using MyFinance.Domain.Enums;
 
 namespace MyFinance.Domain.Entities
 {
-    public class Categoria : EntitidadeAuditavel
+    public class Categoria : EntidadeAuditavel
     {
         public string Nome { get; set; } = string.Empty;
         public string Descricao { get; set; } = string.Empty;

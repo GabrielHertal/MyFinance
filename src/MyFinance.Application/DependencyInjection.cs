@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using MyFinance.Application.Interfaces.Repositories;
 using MyFinance.Application.Interfaces.Services;
 using MyFinance.Application.Services;
 
@@ -11,7 +12,6 @@ namespace MyFinance.Application
             services.AddScoped<ITransacaoService, TransacaoService>();
             services.AddScoped<IContaService, ContaService>();
             services.AddScoped<ICategoriaService, CategoriaService>();
-
             return services;
         }
     }

@@ -2,7 +2,7 @@
 
 namespace MyFinance.Domain.Entities
 {
-    public class Cartao : EntitidadeAuditavel
+    public class Cartao : EntidadeAuditavel
     {
         public string Nome { get; private set; } = string.Empty;
         public string Banco { get; private set; } = string.Empty;

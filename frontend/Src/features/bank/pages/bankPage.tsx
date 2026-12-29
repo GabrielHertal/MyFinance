@@ -133,7 +133,7 @@ export default function BankPage() {
 			}
 		  } catch {
 			if (ativo) {
-			  navigate("/login");
+			  navigate("/auth");
 			}
 		  }
 		}

@@ -2,7 +2,7 @@
 
 namespace MyFinance.Domain.Entities
 {
-    public class Parcelamento : EntitidadeAuditavel
+    public class Parcelamento : EntidadeAuditavel
     {
         public string Nome { get; private set; } = default!;
         public Guid UsuarioId { get; private set; }
