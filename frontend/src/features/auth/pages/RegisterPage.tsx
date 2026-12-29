@@ -23,25 +23,13 @@ function Register() {
             Password: password
         };
         try {
-            const { token} = await _authService.registerUser(request);
-            if (!token) {
-                setError("Não foi possível criar sua conta.");
-                console.error("Resposta inválida do servidor:", { token});
-                return;
-            }
+            await _authService.registerUser(request);
             navigate("/auth");
-        } catch (err: unknown){
-            const error = err as { message?: string };
-            if (
-                typeof error === "object" &&
-                error !== null &&
-                "message" in error &&
-                typeof error.message === "string" &&
-                error.message.trim()
-              ) {
+        } catch (error: unknown){
+            if (error instanceof Error) {
                 setError(error.message);
               } else {
-                setError("Não foi possível criar sua conta.");
+                setError("Ocorreu um erro inesperado.");
               }
         } finally {
             setLoading(false);

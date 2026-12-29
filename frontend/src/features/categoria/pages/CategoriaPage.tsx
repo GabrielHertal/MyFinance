@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Dropdown } from "bootstrap";
 import type { CategoriaRequest, CategoriaResponse, CategoriaUpdateRequest} from "../types/CategoriaType";
 import { useNavigate } from "react-router-dom";
 import { _categoriaservice } from "../services/CategoriaService";
@@ -243,9 +244,9 @@ export default function CategoriaPage() {
                             <div className="dropdown">
                               <button type="button"
                                       className="btn btn-light btn-sm"
-                                      data-bs-toggle="dropdown"
                                       aria-expanded="false"
                                       aria-label={`Opções de ${categoria.nome}`}
+                                      onClick={(event) => Dropdown.getOrCreateInstance(event.currentTarget).toggle()}
                               >
                                 <i className="bi bi-three-dots-vertical" />
                               </button>

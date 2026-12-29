@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap/dist/js/bootstrap.bundle.min.js";
+import * as bootstrap from "bootstrap";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import Auth from "../../auth/pages/LoginPage";
 import { _homeservice } from "../services/HomeService";
@@ -13,7 +13,8 @@ import CategoriaPage from "../../categoria/pages/CategoriaPage";
 
 export default function Home () {
     const navigate = useNavigate();
-    const [content, setContent] = useState<ReactNode>();
+    const [content, setContent] = useState<ReactNode>(<h1>Bem-vindo à página inicial!</h1>);
+    const [activePath, setActivePath] = useState("/home");
     const [UserName, setUserName] = useState<string | null>(null);
     const [Userid, setUserId] = useState<string | null>(null);
     const token = localStorage.getItem('AuthToken');
@@ -59,9 +60,11 @@ export default function Home () {
             ativo = false;
         };
     }, [navigate, token, userId]);
+
     const HandleNavigation = (path: string) => {
+        setActivePath(path);
         switch (path) {
-            case "/":
+            case "/home":
                 setContent(<h1>Bem-vindo à página inicial!</h1>);
                 break;
             case "/auth":
@@ -74,76 +77,107 @@ export default function Home () {
                 setContent(<CategoriaPage />);
                 break;
         }
+
+        const mobileMenu = document.getElementById("mobileMenu");
+        if (mobileMenu) {
+            bootstrap.Offcanvas.getOrCreateInstance(mobileMenu).hide();
+        }
     };
+
+    const navLinkClass = (path: string) =>
+        `nav-link rounded-3 px-3 ${activePath === path ? "active text-white" : "text-white-50"}`;
     return (
-        <div className="container-fluid">
-            <div className="row flex-nowrap">
-                <div className="col-auto col-md-3 col-xl-2 px-sm-2 px-0 bg-dark">
-                    <div className="d-flex flex-column align-items-center align-items-sm-start px-3 pt-2 text-white min-vh-100">
-                        <a href="#" className="d-flex align-items-center pb-3 mb-md-0 me-md-auto text-white text-decoration-none" onClick={() => HandleNavigation("/")}>
-                            <span className="fs-5 d-none d-sm-inline" >My Finance</span>
+        <div className="container-fluid p-0 bg-light">
+            <header className="d-md-none sticky-top d-flex align-items-center justify-content-between px-3 py-2 bg-dark text-white">
+                <div className="d-flex align-items-center" onClick={() => HandleNavigation("/home")}>
+                    <i className="bi bi-wallet2 fs-4 me-2"></i>
+                    <span className="fw-semibold">My Finance</span>
+                </div>
+                <button type="button"
+                        className="btn btn-outline-light"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#mobileMenu"
+                        aria-controls="mobileMenu"
+                        aria-label="Abrir menu"
+                >
+                    <i className="bi bi-list fs-4"></i>
+                </button>
+            </header>
+            <div className="offcanvas offcanvas-start text-bg-dark" tabIndex={-1} id="mobileMenu" aria-labelledby="mobileMenuLabel">
+                <div className="offcanvas-header border-bottom border-secondary">
+                    <h5 className="offcanvas-title d-flex align-items-center" id="mobileMenuLabel">
+                        <i className="bi bi-wallet2 fs-4 me-2"></i>
+                        My Finance
+                    </h5>
+                    <button type="button" className="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
+                </div>
+                <div className="offcanvas-body d-flex flex-column">
+                    <ul className="nav nav-pills flex-column gap-2 w-100">
+                        <li className="nav-item">
+                            <a href="#" data-bs-dismiss="offcanvas" className={navLinkClass("/home")} onClick={(event) => { event.preventDefault(); HandleNavigation("/home"); }}>
+                                <i className="bi bi-house fs-5"></i><span className="ms-2">Visão Geral</span>
+                            </a>
+                        </li>
+                        <li className="nav-item">
+                            <a href="#" data-bs-dismiss="offcanvas" className={navLinkClass("/bank")} onClick={(event) => { event.preventDefault(); HandleNavigation("/bank"); }}>
+                                <i className="bi bi-bank2 fs-5"></i><span className="ms-2">Contas Bancárias</span>
+                            </a>
+                        </li>
+                        <li className="nav-item">
+                            <a href="#" data-bs-dismiss="offcanvas" className={navLinkClass("/categoria")} onClick={(event) => { event.preventDefault(); HandleNavigation("/categoria"); }}>
+                                <i className="bi bi-tag fs-5"></i><span className="ms-2">Categorias</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <hr className="border-secondary" />
+                    <div className="mt-auto d-flex align-items-center justify-content-between">
+                        <span className="text-truncate pe-2"><i className="bi bi-person-circle me-2"></i>{UserName}</span>
+                        <button type="button" className="btn btn-outline-light btn-sm" onClick={HandleLogout} aria-label="Sair">
+                            <i className="bi bi-box-arrow-right me-2"></i>Sair
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div className="row g-0">
+                <aside className="col-md-3 col-xl-2 px-sm-2 px-0 bg-dark shadow d-none d-md-block">
+                    <div className="d-flex flex-column align-items-center align-items-sm-start px-3 pt-4 text-white min-vh-100">
+                        <a href="#" className="d-flex align-items-center pb-4 mb-md-0 me-md-auto text-white text-decoration-none" onClick={(event) => { event.preventDefault(); HandleNavigation("/home"); }}>
+                            <i className="bi bi-wallet2 fs-4 me-2"></i>
+                            <span className="fs-5 fw-semibold d-none d-sm-inline">My Finance</span>
                         </a>
-                        <ul className="nav nav-pills flex-column mb-sm-auto mb-0 align-items-center align-items-sm-center" id="menu">
-                            <li className="nav-item">
-                                <a href="#" className="nav-link align-middle px-0" onClick={() => HandleNavigation("/")}>
-                                    <i className="fs-4 bi-house"></i> <span className="ms-1 d-none d-sm-inline">Visão Geral</span>
+                        <ul className="nav nav-pills flex-column gap-2 mb-auto w-100 align-items-center align-items-sm-start" id="menu">
+                            <li className="nav-item w-100">
+                                <a href="#" className={navLinkClass("/")} onClick={(event) => { event.preventDefault(); HandleNavigation("/home"); }}>
+                                    <i className="fs-5 bi-house"></i> <span className="ms-2 d-none d-sm-inline">Visão Geral</span>
                                 </a>
                             </li>
-                            <li>
-                                <a href="#" className="nav-link px-0 align-middle" onClick={() => HandleNavigation("/bank")}>
-                                    <i className="fs-4 bi bi-bank2"></i> <span className="ms-1 d-none d-sm-inline">Contas Bancárias</span>
+                            <li className="w-100">
+                                <a href="#" className={navLinkClass("/bank")} onClick={(event) => { event.preventDefault(); HandleNavigation("/bank"); }}>
+                                    <i className="fs-5 bi bi-bank2"></i> <span className="ms-2 d-none d-sm-inline">Contas Bancárias</span>
                                 </a>
                             </li>
-                            <li>
-                                <a href="#" className="nav-link px-0 align-middle" onClick={() => HandleNavigation("/categoria")}>
-                                    <i className="fs-4 bi bi-tag"></i> <span className="ms-1 d-none d-sm-inline">Categorias</span>
+                            <li className="w-100">
+                                <a href="#" className={navLinkClass("/categoria")} onClick={(event) => { event.preventDefault(); HandleNavigation("/categoria"); }}>
+                                    <i className="fs-5 bi bi-tag"></i> <span className="ms-2 d-none d-sm-inline">Categorias</span>
                                 </a>
                             </li>
                         </ul>
-                        <hr />
-                        <div className="dropdown pb-4">
-                            <a
-                                href="#"
-                                className="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
-                                id="dropdownUser1"
-                                data-bs-toggle="dropdown"
-                                aria-expanded="false"
-                            >
+                        <hr className="w-100 border-secondary" />
+                        <div className="pb-4 w-100">
+                            <div className="d-flex align-items-center text-white mb-2 px-2">
                                 <i className="bi bi-person-circle fs-4"></i>
-
-                                <span className="d-none d-sm-inline mx-2">
-                                    {UserName}
-                                </span>
-                            </a>
-
-                            <ul className="dropdown-menu dropdown-menu-dark shadow">
-                                <li className="d-sm-none">
-                                    <span className="dropdown-item-text fw-bold">
-                                        {UserName}
-                                    </span>
-                                </li>
-
-                                <li className="d-sm-none">
-                                    <hr className="dropdown-divider" />
-                                </li>
-
-                                <li>
-                                    <button
-                                        type="button"
-                                        className="dropdown-item"
-                                        onClick={HandleLogout}
-                                    >
-                                        <i className="bi bi-box-arrow-right me-2"></i>
-                                        Sair
-                                    </button>
-                                </li>
-                            </ul>
+                                <span className="d-none d-sm-inline mx-2 text-truncate">{UserName}</span>
+                            </div>
+                            <button type="button" className="btn btn-outline-light btn-sm w-100" onClick={() => void HandleLogout()}>
+                                <i className="bi bi-box-arrow-right me-2"></i>
+                                Sair
+                            </button>
                         </div>
                     </div>
-                </div>
-                <div className="col py-3">
+                </aside>
+                <main className="col-12 col-md-9 col-xl-10 py-3 py-md-4 px-3 px-md-4 min-vh-100">
                     {content}
-                </div>
+                </main>
             </div>
         </div>
     );

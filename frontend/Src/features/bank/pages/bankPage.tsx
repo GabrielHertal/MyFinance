@@ -1,8 +1,6 @@
 import { useEffect, useState} from 'react';
+import { Dropdown } from 'bootstrap';
 import { TipoContaDescricao, type BankAccountRequest, type BankAccountResponse, type BankAccountUpdateRequest,} from '../types/BankTypes';
-import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap/dist/js/bootstrap.bundle.min.js";
-import "bootstrap-icons/font/bootstrap-icons.css";
 import { useNavigate } from 'react-router-dom';
 import { _bankservice } from '../services/BankService';
 
@@ -274,27 +272,33 @@ export default function BankPage() {
 													} me-1`} />
 													{account.ativo ? 'Ativa' : 'Inativa'}
 												</span>
-													<div className="dropdown">
-														<button className="btn btn-light btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label={`Opções para ${account.nome}`}>
-															<i className="bi bi-three-dots-vertical" aria-hidden="true" />
-														</button>
-														<ul className="dropdown-menu dropdown-menu-end">
-															{account.ativo &&
-																(<>
-																	<li>
-																		<button className="dropdown-item" type="button" onClick={() => HandleEditAccount(account)}>Editar</button>
-																	</li> 
-																	<li>
-																		<button className="dropdown-item text-danger" type="button" onClick={() => HandleDeleteAccount(account.id)}>Excluir</button>
-																	</li>
-																</>)
-															}
-															{!account.ativo 
-																&& <li><button className="dropdown-item text-success" type="button" onClick={() => HandleActivateAccount(account.id)}>Ativar</button></li>
-															}
-														</ul>
-													</div>
+												<div className="dropdown">
+													<button
+														className="btn btn-light btn-sm"
+														type="button"
+														aria-expanded="false"
+														aria-label={`Opções para ${account.nome}`}
+														onClick={(event) => Dropdown.getOrCreateInstance(event.currentTarget).toggle()}
+													>
+														<i className="bi bi-three-dots-vertical" aria-hidden="true" />
+													</button>
+													<ul className="dropdown-menu dropdown-menu-end">
+														{account.ativo &&
+															(<>
+																<li>
+																	<button className="dropdown-item" type="button" onClick={() => void HandleEditAccount(account)}>Editar</button>
+																</li> 
+																<li>
+																	<button className="dropdown-item text-danger" type="button" onClick={() => void HandleDeleteAccount(account.id)}>Excluir</button>
+																</li>
+															</>)
+														}
+														{!account.ativo 
+															&& <li><button className="dropdown-item text-success" type="button" onClick={() => void HandleActivateAccount(account.id)}>Ativar</button></li>
+														}
+													</ul>
 												</div>
+											</div>
 											</div>
 											<div className="border-top pt-3">
 											<span className="text-secondary small">

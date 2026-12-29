@@ -16,7 +16,6 @@ export interface RegisterResponse{
 }
 export interface RegisterResponseError{
     code: number
-    sumary: string
     message: string
 }
 

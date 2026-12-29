@@ -2,8 +2,8 @@
 {
     public enum TipoTransacao : int
     {
-        Deposito = 1,
-        Saque = 2,
+        Recebimento = 1,
+        Pagamento = 2,
         Investimento = 3
     }
 }

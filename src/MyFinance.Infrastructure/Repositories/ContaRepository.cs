@@ -67,9 +67,9 @@ namespace MyFinance.Infrastructure.Repositories
                                 t.UsuarioId == userId &&
                                 t.Status == StatusTransacao.Pago)
                             .Sum(t =>
-                                t.Tipo == TipoTransacao.Deposito
+                                t.Tipo == TipoTransacao.Recebimento
                                     ? (decimal?)t.Valor
-                                : t.Tipo == TipoTransacao.Saque ||
+                                : t.Tipo == TipoTransacao.Pagamento ||
                                   t.Tipo == TipoTransacao.Investimento
                                     ? -t.Valor
                                     : 0m

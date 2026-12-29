@@ -13,9 +13,10 @@ class AuthService extends BaseService {
     } catch (error: unknown) {
       if (axios.isAxiosError<RegisterResponseError>(error)) {
         const status = error.response?.status;
-
         if (status === 400 || status === 409) {
-          throw new Error("Não foi possível autenticar o usuário", { cause: error });
+          throw new Error(error.response?.data?.message ?? "Não foi possível cadastrar o usuário!",
+            { cause: error }
+          );
         }
       }
       throw error;
